@@ -16,7 +16,7 @@
     "unknown": 0.45,
     "mismatch": 0.0
   },
-  "version_mismatch_penalty": 0.35,
+  "version_mismatch_penalty": 0.22,
   "resolution_validity_scores": {
     "approved_playbook": 1.0,
     "confirmed_fix": 1.0,
@@ -31,9 +31,9 @@
     "speculative": 0.20
   },
   "guardrails": {
-    "active_incident_threshold": 0.52,
-    "novel_issue_confidence_threshold": 0.44,
-    "minimum_display_relevance": 0.28,
+    "active_incident_threshold": 0.62,
+    "novel_issue_confidence_threshold": 0.46,
+    "minimum_display_relevance": 0.30,
     "feedback_confirmed_boost_per_vote": 0.05,
     "feedback_max_boost": 0.15
   },

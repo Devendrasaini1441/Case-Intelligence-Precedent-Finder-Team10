@@ -163,6 +163,15 @@ class KnowledgeRepository:
 
             self.docs_by_source[source_type] = docs
 
+        # Propagate linked_bug.fixed_in_version onto resolved_cases for consistent version drift checks
+        bug_records = self.docs_by_source.get("bugs", [])
+        bug_fixed_map = {b.id: b.fixed_in_version for b in bug_records if b.fixed_in_version}
+        for doc in self.docs_by_source.get("resolved_cases", []):
+            if not doc.fixed_in_version:
+                lb = doc.raw.get("linked_bug")
+                if lb and lb in bug_fixed_map:
+                    doc.fixed_in_version = bug_fixed_map[lb]
+
     def get_record(self, source_type: SourceType, record_id: str) -> dict[str, Any] | None:
         return self.record_lookup.get((source_type, record_id))
 

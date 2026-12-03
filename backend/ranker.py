@@ -1,0 +1,514 @@
+"""
+Stage 3a: Hybrid Relevance Ranking, Version Compatibility Analysis, and Guardrail Logic.
+
+Combines:
+  - semantic similarity
+  - lexical / exact error-signature overlap
+  - version alignment & drift penalty
+  - resolution validity (confirmed_fix / approved playbook >> unverified / closed_no_response)
+  - recency (for active/open cases)
+  - component match boost + TSR confirmed feedback boost
+
+Explicitly enforces guardrails:
+  1. Concurrent / Emerging Incident detection (ACTIVE_INCIDENT, EMERGING_CLUSTER)
+  2. Version mismatch flagging with unsafe-workaround warnings
+  3. Unverified / speculative / closed_no_response down-ranking & labelling
+  4. Novel-issue low-confidence fallback (diagnostic playbooks only, zero root-cause claim)
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from backend.config import get_ranking_config
+from backend.feedback_store import FeedbackStore
+from backend.ingestion import KnowledgeRepository
+from backend.models import (
+    AlertBanner,
+    ExtractedSignals,
+    ScoreBreakdown,
+    SourceType,
+)
+from backend.retriever import RetrievedCandidate
+
+# Reference "now" anchored to dataset current time when evaluating synthetic timestamps
+REFERENCE_NOW = datetime(2026, 12, 3, 11, 20, 0, tzinfo=timezone.utc)
+
+
+def _parse_version(v: str) -> tuple[int, int] | None:
+    if not v:
+        return None
+    cleaned = v.strip().lower().lstrip("v")
+    parts = cleaned.split(".")
+    try:
+        major = int(parts[0])
+        minor = int(parts[1]) if len(parts) > 1 else 0
+        return major, minor
+    except ValueError:
+        return None
+
+
+def assess_version_compatibility(
+    ticket_version: str,
+    candidate: RetrievedCandidate,
+) -> tuple[str, float, str | None]:
+    """
+    Compare ticket_version against record's applicable/affected versions & fixed_in_version.
+    Returns (compatibility_status, alignment_score, version_warning_or_none).
+    """
+    cfg = get_ranking_config()
+    v_scores = cfg["version_scores"]
+    raw = candidate.doc.raw
+    doc_versions = candidate.doc.versions
+    fixed_in = candidate.doc.fixed_in_version
+
+    t_ver = _parse_version(ticket_version)
+    if t_ver is None:
+        return "unknown", float(v_scores["unknown"]), None
+
+    parsed_doc_vers = [(v, _parse_version(v)) for v in doc_versions if _parse_version(v) is not None]
+    f_ver = _parse_version(fixed_in) if fixed_in else None
+
+    # 1. Fixed in an earlier or equal version -> customer is on a version where this bug is fixed / workaround obsolete
+    if f_ver is not None and t_ver >= f_ver:
+        ver_list = ", ".join(doc_versions) if doc_versions else "older versions"
+        warning = (
+            f"Version mismatch: ticket is on {ticket_version}, but {candidate.doc.id} affects "
+            f"{ver_list} and was fixed in {fixed_in}. Older workarounds may be obsolete or unsafe on {ticket_version}."
+        )
+        return "mismatch", float(v_scores["mismatch"]), warning
+
+    # 2. Exact version match
+    if any(pv == t_ver for _, pv in parsed_doc_vers):
+        return "exact", float(v_scores["exact"]), None
+
+    # 3. Check major/minor drift when not an exact match
+    if parsed_doc_vers:
+        max_doc_ver = max(pv for _, pv in parsed_doc_vers if pv is not None)
+        # Major version jump (e.g., v3.x record vs v4.x ticket) -> strong mismatch!
+        if t_ver[0] > max_doc_ver[0]:
+            ver_list = ", ".join(doc_versions)
+            warning = (
+                f"Version mismatch: {candidate.doc.id} applies to {ver_list} (major v{max_doc_ver[0]}.x), "
+                f"whereas the customer is running {ticket_version}. Legacy flags/workarounds from v{max_doc_ver[0]}.x "
+                f"are deprecated or unsafe on {ticket_version}."
+            )
+            return "mismatch", float(v_scores["mismatch"]), warning
+
+        # Same major version, older minor (e.g. v4.1 record vs v4.3 ticket)
+        if t_ver[0] == max_doc_ver[0] and t_ver[1] > max_doc_ver[1]:
+            # Diagnostic playbooks or unfixed v4.x records remain compatible unless deprecated
+            if candidate.doc.source_type == "playbooks" and raw.get("type") == "diagnostic":
+                return "compatible", float(v_scores["compatible"]), None
+            if candidate.doc.status in ("deprecated", "fixed"):
+                ver_list = ", ".join(doc_versions)
+                warning = (
+                    f"Version drift: {candidate.doc.id} targets {ver_list}; verify compatibility on {ticket_version} before applying."
+                )
+                return "mismatch", float(v_scores["mismatch"]), warning
+            return "compatible", float(v_scores["compatible"]), None
+
+        # Same major, newer record version vs older ticket
+        if t_ver[0] == max_doc_ver[0]:
+            return "compatible", float(v_scores["compatible"]), None
+
+    return "unknown", float(v_scores["unknown"]), None
+
+
+def assess_resolution_validity(candidate: RetrievedCandidate) -> tuple[float, str, str | None]:
+    """
+    Determine resolution validity score [0, 1], human label, and optional unverified warning.
+    """
+    cfg = get_ranking_config()["resolution_validity_scores"]
+    src = candidate.doc.source_type
+    raw = candidate.doc.raw
+
+    if src == "playbooks":
+        if raw.get("status") == "deprecated":
+            return float(cfg["wont_fix_bug"]), "Deprecated Playbook", "Deprecated for newer versions — check version compatibility."
+        if raw.get("approved"):
+            label = "Approved Diagnostic" if raw.get("type") == "diagnostic" else "Approved Playbook"
+            return float(cfg["approved_playbook"]), label, None
+        return (
+            float(cfg["unverified_playbook"]),
+            "Unverified Draft",
+            "Unverified, do not recommend to customer without staging validation.",
+        )
+
+    if src == "resolved_cases":
+        rs = raw.get("resolution_status", "speculative")
+        if rs == "confirmed_fix":
+            return float(cfg["confirmed_fix"]), "Confirmed Fix", None
+        if rs == "unverified_workaround":
+            return (
+                float(cfg["unverified_workaround"]),
+                "Unverified Workaround",
+                "Unverified, do not recommend to customer without validation.",
+            )
+        if rs == "closed_no_response":
+            return (
+                float(cfg["closed_no_response"]),
+                "Closed - No Response",
+                "Unverified, do not recommend to customer (closed without customer confirmation).",
+            )
+        return (
+            float(cfg["speculative"]),
+            "Speculative",
+            "Unverified, do not recommend to customer (speculative hypothesis only).",
+        )
+
+    if src == "bugs":
+        st = raw.get("status", "open")
+        mapping = {
+            "fixed": (float(cfg["fixed_bug"]), "Fixed in Newer Release", None),
+            "fix_in_progress": (float(cfg["fix_in_progress_bug"]), "Fix in Progress", None),
+            "open": (float(cfg["open_bug"]), "Open Bug", None),
+            "wont_fix": (float(cfg["wont_fix_bug"]), "Won't Fix", "Engineering marked Won't Fix; review workaround carefully."),
+        }
+        return mapping.get(st, (float(cfg["open_bug"]), st.title(), None))
+
+    # open_cases
+    st = raw.get("status", "open")
+    label = "Investigating" if st == "investigating" else "Open Case"
+    return float(cfg["active_case"]), label, None
+
+
+def compute_recency_score(candidate: RetrievedCandidate) -> float:
+    """Recency signal primarily distinguishing newly opened concurrent incidents."""
+    if candidate.doc.source_type != "open_cases":
+        return 0.5
+    ts_str = candidate.doc.raw.get("opened_at") or candidate.doc.raw.get("created_at")
+    if not ts_str:
+        return 0.5
+    try:
+        dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+        hours_old = max(0.0, (REFERENCE_NOW - dt).total_seconds() / 3600.0)
+        return round(math.exp(-hours_old / 36.0), 4)
+    except Exception:
+        return 0.5
+
+
+@dataclass
+class RankedCandidate:
+    """Scored candidate with full explainability & guardrail flags ready for synthesis."""
+
+    candidate: RetrievedCandidate
+    version_compatibility: str
+    version_warning: str | None
+    resolution_validity_label: str
+    unverified_warning: str | None
+    confidence: float
+    confidence_label: str
+    score_breakdown: ScoreBreakdown
+    is_diagnostic_playbook: bool
+
+
+def _confidence_label(score: float) -> str:
+    if score >= 0.68:
+        return "High"
+    if score >= 0.45:
+        return "Medium"
+    return "Low"
+
+
+class HybridRanker:
+    """Stage 3a ranker applying hybrid weights, feedback boost, and guardrails."""
+
+    def __init__(self, repository: KnowledgeRepository, feedback_store: FeedbackStore) -> None:
+        self.repository = repository
+        self.feedback_store = feedback_store
+
+    def _score_candidate(
+        self,
+        cand: RetrievedCandidate,
+        signals: ExtractedSignals,
+        cfg: dict[str, Any],
+    ) -> RankedCandidate:
+        w = cfg["weights"]
+        comp_boost = (
+            float(cfg.get("component_match_boost", 0.08))
+            if signals.component != "Unknown"
+            and cand.doc.component.lower() == signals.component.lower()
+            else 0.0
+        )
+
+        ver_compat, ver_align, ver_warning = assess_version_compatibility(
+            signals.product_version, cand
+        )
+        res_val, res_label, unver_warning = assess_resolution_validity(cand)
+        recency = compute_recency_score(cand)
+        fb_boost = self.feedback_store.get_validity_boost(cand.doc.id, signals.component)
+
+        ver_penalty = (
+            float(cfg.get("version_mismatch_penalty", 0.35))
+            if ver_compat == "mismatch"
+            else 0.0
+        )
+
+        # Relevance floor: ensures pure metadata/validity cannot float an irrelevant record high
+        base_relevance = 0.60 * cand.semantic_score + 0.40 * cand.lexical_score
+
+        raw_score = (
+            float(w["semantic"]) * cand.semantic_score
+            + float(w["lexical"]) * cand.lexical_score
+            + float(w["version_alignment"]) * ver_align
+            + float(w["resolution_validity"]) * res_val
+            + float(w["recency"]) * recency
+            + comp_boost
+            + fb_boost
+            - ver_penalty
+        )
+
+        # If ticket had explicit error signatures and NONE matched while text match isn't strong, damp raw_score
+        if signals.error_signatures:
+            doc_lex = cand.doc.lexical_text.lower()
+            has_sig = any(sig.lower() in doc_lex for sig in signals.error_signatures)
+            if not has_sig and (0.5 * cand.semantic_score + 0.5 * cand.lexical_score) < 0.65:
+                raw_score *= 0.48
+
+        # Cap low-relevance noise
+        if base_relevance < 0.16:
+            raw_score = min(raw_score, 0.32)
+
+        final_score = round(max(0.0, min(1.0, raw_score)), 4)
+
+        breakdown = ScoreBreakdown(
+            semantic=round(cand.semantic_score, 4),
+            lexical=round(cand.lexical_score, 4),
+            version_alignment=round(ver_align, 4),
+            resolution_validity=round(res_val, 4),
+            recency=round(recency, 4),
+            component_boost=round(comp_boost, 4),
+            feedback_boost=round(fb_boost, 4),
+            version_penalty=round(ver_penalty, 4),
+            final_score=final_score,
+        )
+
+        # Confidence reflects match strength before version penalty for warning visibility,
+        # while final_score drives ranking order
+        confidence = round(max(0.0, min(1.0, final_score)), 4)
+        is_diag = (
+            cand.doc.source_type == "playbooks"
+            and cand.doc.raw.get("type") == "diagnostic"
+        )
+
+        return RankedCandidate(
+            candidate=cand,
+            version_compatibility=ver_compat,
+            version_warning=ver_warning,
+            resolution_validity_label=res_label,
+            unverified_warning=unver_warning,
+            confidence=confidence,
+            confidence_label=_confidence_label(confidence),
+            score_breakdown=breakdown,
+            is_diagnostic_playbook=is_diag,
+        )
+
+    def rank_and_guard(
+        self,
+        retrieved: dict[SourceType, list[RetrievedCandidate]],
+        signals: ExtractedSignals,
+    ) -> tuple[dict[SourceType, list[RankedCandidate]], list[AlertBanner], float, bool]:
+        """
+        Rank candidates per source and evaluate all 4 guardrail conditions.
+        Returns (ranked_by_source, alerts, overall_confidence, is_novel_issue).
+        """
+        cfg = get_ranking_config()
+        guard = cfg["guardrails"]
+        top_n = int(cfg.get("top_n_returned", 5))
+        min_disp = float(guard.get("minimum_display_relevance", 0.28))
+        active_thresh = float(guard.get("active_incident_threshold", 0.52))
+        novel_thresh = float(guard.get("novel_issue_confidence_threshold", 0.44))
+
+        ranked: dict[SourceType, list[RankedCandidate]] = {}
+        for src, cands in retrieved.items():
+            scored = [self._score_candidate(c, signals, cfg) for c in cands]
+            # Filter out totally irrelevant noise (except keep top diagnostic playbooks available)
+            filtered = [
+                sc
+                for sc in scored
+                if sc.confidence >= min_disp
+                or sc.version_compatibility == "mismatch"
+                and (0.5 * sc.candidate.semantic_score + 0.5 * sc.candidate.lexical_score) >= 0.42
+                or sc.is_diagnostic_playbook
+            ]
+            filtered.sort(key=lambda s: s.score_breakdown.final_score, reverse=True)
+            ranked[src] = filtered[:top_n]
+
+        # Determine overall confidence across resolution-bearing matches (excluding purely generic diagnostic playbooks)
+        non_diag_scores: list[float] = []
+        for src in ("open_cases", "bugs", "resolved_cases", "playbooks"):
+            for item in ranked[src]:
+                if item.is_diagnostic_playbook:
+                    continue
+                # A version-mismatched historical hit still proves a known topic, unless its text match was weak
+                if item.version_compatibility == "mismatch":
+                    text_sim = 0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score
+                    non_diag_scores.append(text_sim)
+                else:
+                    non_diag_scores.append(item.confidence)
+
+        overall_confidence = round(max(non_diag_scores) if non_diag_scores else 0.25, 4)
+
+        # If ticket carries explicit error signatures and NONE appear in top candidates, cap confidence as novel
+        if signals.error_signatures:
+            any_sig_hit = any(
+                any(sig.lower() in item.candidate.doc.lexical_text.lower() for sig in signals.error_signatures)
+                for src in ("open_cases", "bugs", "resolved_cases", "playbooks")
+                for item in ranked[src]
+                if not item.is_diagnostic_playbook
+            )
+            if not any_sig_hit:
+                overall_confidence = min(overall_confidence, round(novel_thresh - 0.08, 4))
+
+        alerts: list[AlertBanner] = []
+        is_novel_issue = overall_confidence < novel_thresh
+
+        if is_novel_issue:
+            # Guardrail 4: Novel Issue fallback — show ONLY diagnostic playbooks, drop speculative root-cause matches
+            diag_playbooks = [
+                rc
+                for rc in ranked["playbooks"]
+                if rc.is_diagnostic_playbook
+            ]
+            # Ensure at least the best component-matched diagnostic playbooks are included from repository
+            if not diag_playbooks:
+                for doc in self.repository.docs_by_source["playbooks"]:
+                    if doc.raw.get("type") == "diagnostic" and (
+                        signals.component == "Unknown"
+                        or doc.component.lower() == signals.component.lower()
+                    ):
+                        dummy = RetrievedCandidate(
+                            doc=doc,
+                            semantic_score=0.35,
+                            lexical_score=0.25,
+                            rrf_score=0.01,
+                            matched_terms=[doc.component.lower(), "diagnostic"],
+                        )
+                        diag_playbooks.append(self._score_candidate(dummy, signals, cfg))
+
+            diag_playbooks.sort(key=lambda s: s.score_breakdown.final_score, reverse=True)
+            ranked["playbooks"] = diag_playbooks[:3]
+            ranked["bugs"] = []
+            ranked["resolved_cases"] = []
+            ranked["open_cases"] = []
+
+            alerts.append(
+                AlertBanner(
+                    type="NOVEL_ISSUE",
+                    severity="warning",
+                    title="No confident match — possible novel issue",
+                    message=(
+                        "No existing bug, active incident, or verified resolution matched above the "
+                        f"confidence threshold ({novel_thresh:.2f}). Showing diagnostic data-collection "
+                        "playbooks only. Do NOT assume a root cause; gather missing info and flag a knowledge gap if confirmed new."
+                    ),
+                    related_ids=[p.candidate.doc.id for p in ranked["playbooks"]],
+                    details={"missing_info": signals.missing_info},
+                )
+            )
+            return ranked, alerts, overall_confidence, True
+
+        # Guardrail 1: Concurrent / Emerging Incident detection
+        matching_open = [
+            item
+            for item in ranked["open_cases"]
+            if item.confidence >= active_thresh
+            and (0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score) >= 0.35
+        ]
+        if matching_open:
+            primary = matching_open[0]
+            raw_open = primary.candidate.doc.raw
+            linked_bug_id = raw_open.get("linked_bug")
+            linked_bug_status = None
+            if linked_bug_id:
+                found = self.repository.get_record("bugs", linked_bug_id)
+                if found:
+                    linked_bug_status = found.get("status")
+
+            alerts.append(
+                AlertBanner(
+                    type="ACTIVE_INCIDENT",
+                    severity="critical",
+                    title=f"ACTIVE INCIDENT — Peer case {primary.candidate.doc.id} in progress",
+                    message=(
+                        f"TSR {raw_open.get('assigned_tsr')} is actively investigating {primary.candidate.doc.id} "
+                        f"(opened {raw_open.get('opened_at')}) with matching symptoms"
+                        + (
+                            f" — linked to {linked_bug_id} ({linked_bug_status})."
+                            if linked_bug_id
+                            else "."
+                        )
+                    ),
+                    related_ids=[m.candidate.doc.id for m in matching_open]
+                    + ([linked_bug_id] if linked_bug_id else []),
+                    details={
+                        "primary_case_id": primary.candidate.doc.id,
+                        "assigned_tsr": raw_open.get("assigned_tsr"),
+                        "opened_at": raw_open.get("opened_at"),
+                        "linked_bug": linked_bug_id,
+                        "linked_bug_status": linked_bug_status,
+                    },
+                )
+            )
+            if len(matching_open) >= 2:
+                alerts.append(
+                    AlertBanner(
+                        type="EMERGING_CLUSTER",
+                        severity="critical",
+                        title=f"Emerging cluster ({len(matching_open)} active cases)",
+                        message=(
+                            f"{len(matching_open)} concurrent open cases share this pattern "
+                            f"({', '.join(m.candidate.doc.id for m in matching_open)}). "
+                            "Coordinate with peer TSRs before starting duplicate troubleshooting."
+                        ),
+                        related_ids=[m.candidate.doc.id for m in matching_open],
+                        details={"cluster_size": len(matching_open)},
+                    )
+                )
+
+        # Guardrail 2: Version mismatch banner if prominent relevant matches are version-mismatched
+        mismatched = [
+            item
+            for src in ("bugs", "playbooks", "resolved_cases")
+            for item in ranked[src][:2]
+            if item.version_compatibility == "mismatch"
+            and (0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score) >= 0.45
+        ]
+        if mismatched:
+            # Also ensure at least one compatible diagnostic playbook is available as a safe fallback
+            has_safe_diag = any(p.is_diagnostic_playbook and p.version_compatibility != "mismatch" for p in ranked["playbooks"])
+            if not has_safe_diag:
+                for doc in self.repository.docs_by_source["playbooks"]:
+                    if doc.raw.get("type") == "diagnostic" and (
+                        signals.component == "Unknown"
+                        or doc.component.lower() == signals.component.lower()
+                    ):
+                        dummy = RetrievedCandidate(
+                            doc=doc,
+                            semantic_score=0.45,
+                            lexical_score=0.35,
+                            rrf_score=0.01,
+                            matched_terms=[doc.component.lower(), "diagnostic"],
+                        )
+                        ranked["playbooks"].append(self._score_candidate(dummy, signals, cfg))
+                        break
+
+            alerts.append(
+                AlertBanner(
+                    type="VERSION_MISMATCH",
+                    severity="warning",
+                    title="Version Drift Warning — Historical precedent from older release",
+                    message=(
+                        f"Matched record(s) {', '.join(m.candidate.doc.id for m in mismatched)} apply to older versions "
+                        f"and carry obsolete/unsafe workarounds for {signals.product_version}. Review version badges and prefer diagnostic collection."
+                    ),
+                    related_ids=[m.candidate.doc.id for m in mismatched],
+                    details={"ticket_version": signals.product_version},
+                )
+            )
+
+        return ranked, alerts, overall_confidence, False

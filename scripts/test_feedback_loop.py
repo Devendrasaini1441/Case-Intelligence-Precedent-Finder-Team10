@@ -28,16 +28,16 @@ def main() -> None:
         meta = TicketMetadata(case_id="CASE-9125", version="v4.1", component="Batch Sync")
 
         before = orch.run_triage_sync(ticket, meta)
-        pb_before = next(p for p in before.results.playbooks if p.id == "PB-112")
-        print(f"Before feedback -> PB-112 final_score={pb_before.score_breakdown.final_score:.4f}, boost={pb_before.score_breakdown.feedback_boost:.4f}")
+        pb_before = next(p for p in before.results.playbooks if p.id == "PB-122")
+        print(f"Before feedback -> PB-122 final_score={pb_before.score_breakdown.final_score:.4f}, boost={pb_before.score_breakdown.feedback_boost:.4f}")
 
         # Record 2 confirmed_fix votes from TSRs
-        orch.feedback_store.record(FeedbackRequest(ticket_id="CASE-9125", item_id="PB-112", action="confirmed_fix", component="Batch Sync"))
-        orch.feedback_store.record(FeedbackRequest(ticket_id="CASE-9126", item_id="PB-112", action="confirmed_fix", component="Batch Sync"))
+        orch.feedback_store.record(FeedbackRequest(ticket_id="CASE-9125", item_id="PB-122", action="confirmed_fix", component="Batch Sync"))
+        orch.feedback_store.record(FeedbackRequest(ticket_id="CASE-9126", item_id="PB-122", action="confirmed_fix", component="Batch Sync"))
 
         after = orch.run_triage_sync(ticket, meta)
-        pb_after = next(p for p in after.results.playbooks if p.id == "PB-112")
-        print(f"After 2x confirmed_fix -> PB-112 final_score={pb_after.score_breakdown.final_score:.4f}, boost={pb_after.score_breakdown.feedback_boost:.4f}")
+        pb_after = next(p for p in after.results.playbooks if p.id == "PB-122")
+        print(f"After 2x confirmed_fix -> PB-122 final_score={pb_after.score_breakdown.final_score:.4f}, boost={pb_after.score_breakdown.feedback_boost:.4f}")
         assert pb_after.score_breakdown.feedback_boost > pb_before.score_breakdown.feedback_boost
         assert pb_after.score_breakdown.final_score > pb_before.score_breakdown.final_score
         print("Feedback boost loop verified PASS.")

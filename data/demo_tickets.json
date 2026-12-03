@@ -1,0 +1,218 @@
+[
+  {
+    "id": "DEMO-01",
+    "label": "Scenario A: Vocabulary Gap \u2014 Reports freeze on download (v4.1)",
+    "scenario": "Scenario A (Symptom -> Root Cause)",
+    "edge_case": "Symptom-to-Root-Cause Mismatch",
+    "ticket_id": "CASE-9101",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.1",
+    "component": "Reporting",
+    "ticket_text": "Hi Support, happy Thursday! Hope you are having a great week. Since yesterday's update on v4.1, my reports just freeze when I click download after the update. The little circle spins forever and nothing ever downloads for our finance team. Please help ASAP, our VP needs these numbers before 3pm!",
+    "expected_results": {
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842",
+        "CASE-8859"
+      ],
+      "active_cases": [],
+      "expected_alerts": [],
+      "notes": "Plain-language freeze symptom must match CSV serializer thread-pool starvation (BUG-2401 + PB-104) and rank CASE-8842 above noisy CASE-8719/CASE-8790."
+    }
+  },
+  {
+    "id": "DEMO-02",
+    "label": "Scenario B: Concurrent Incident \u2014 Batch sync stalls at 80% (v4.2)",
+    "scenario": "Scenario B (Concurrent Incident)",
+    "edge_case": "Concurrent / Emerging Incidents (Cluster >= 2)",
+    "ticket_id": "CASE-9104",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Batch Sync",
+    "ticket_text": "Since upgrading our gateway nodes to v4.2 last night, nightly batch syncs stall at 80% with timeout warning (ERR_SYNC_TIMEOUT_804), even though CPU and memory look normal across all hosts.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9088",
+        "CASE-9093"
+      ],
+      "bugs": [
+        "BUG-3312"
+      ],
+      "playbooks": [
+        "PB-109"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "ACTIVE_INCIDENT",
+        "EMERGING_CLUSTER"
+      ],
+      "notes": "Must surface CASE-9088 & CASE-9093 with Emerging Cluster banner, BUG-3312 (fix_in_progress), and PB-109."
+    }
+  },
+  {
+    "id": "DEMO-03",
+    "label": "Scenario C1: Version Drift \u2014 v4.3 JWT clock skew vs obsolete v3.x fix",
+    "scenario": "Scenario C (Version Mismatch)",
+    "edge_case": "Version & Environment Drift",
+    "ticket_id": "CASE-9115",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.3",
+    "component": "Auth",
+    "ticket_text": "Running NexusCore Auth & Gateway v4.3 in production. Auth token validation sporadically throws ERR_JWT_CLOCK_SKEW_401 right after rolling restarts of our edge nodes.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-1902"
+      ],
+      "playbooks": [
+        "PB-118",
+        "PB-072"
+      ],
+      "resolved_cases": [
+        "CASE-7410"
+      ],
+      "expected_alerts": [
+        "VERSION_MISMATCH"
+      ],
+      "notes": "High-similarity v3.x records (CASE-7410, BUG-1902, PB-072) must carry explicit VERSION MISMATCH warning explaining legacy flag is unsafe on v4.3."
+    }
+  },
+  {
+    "id": "DEMO-04",
+    "label": "Scenario C2: Novel Issue \u2014 Quantum HSM ML-KEM tunnel drop (v4.3)",
+    "scenario": "Scenario C (Novel Issue Fallback)",
+    "edge_case": "Novel Issues with No Exact Match",
+    "ticket_id": "CASE-9120",
+    "severity": "Sev-1",
+    "product": "NexusCore Platform",
+    "version": "v4.3",
+    "component": "Gateway",
+    "ticket_text": "On v4.3, whenever our quantum HSM hardware dongle rotates FIPS-203 ML-KEM post-quantum keys during live WebSocket federation, the gateway emits ERR_KEM_FRAME_991 and drops all active tenant tunnels.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [],
+      "playbooks": [
+        "PB-120",
+        "PB-118"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "NOVEL_ISSUE"
+      ],
+      "notes": "Zero matching bugs/cases: must trigger 'No confident match, possible novel issue' banner, show ONLY diagnostic playbooks + missing_info, and fabricate zero root causes."
+    }
+  },
+  {
+    "id": "DEMO-05",
+    "label": "Edge Case 4: Unverified vs Confirmed Fixes \u2014 S3 checkpoint deadlock",
+    "scenario": "Edge Case 4 (Noise & Validity Ranking)",
+    "edge_case": "Unverified vs. Confirmed Fixes",
+    "ticket_id": "CASE-9125",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.1",
+    "component": "Batch Sync",
+    "ticket_text": "Nightly incremental S3 checkpointing on v4.1 deadlocks midway through sync and logs ERR_CHKPT_LOCK_502.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3105"
+      ],
+      "playbooks": [
+        "PB-112"
+      ],
+      "resolved_cases": [
+        "CASE-8910"
+      ],
+      "expected_alerts": [],
+      "notes": "Confirmed fix CASE-8910 and PB-112 must outrank unverified CASE-8755 and noisy closed_no_response/speculative CASE-8601/CASE-8614."
+    }
+  },
+  {
+    "id": "DEMO-06",
+    "label": "Edge Case: Exact Error Code \u2014 SAML 403 behind proxy (v4.2)",
+    "scenario": "Lexical + Semantic Hybrid",
+    "edge_case": "Exact Error Signature Overlap",
+    "ticket_id": "CASE-9130",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Auth",
+    "ticket_text": "All enterprise SSO logins fail with ERR_SAML_AUDIENCE_403 right after we moved NexusCore v4.2 behind an HTTPS-terminating reverse proxy.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3240"
+      ],
+      "playbooks": [
+        "PB-115"
+      ],
+      "resolved_cases": [
+        "CASE-8960",
+        "CASE-8972"
+      ],
+      "expected_alerts": [],
+      "notes": "BM25 exact match on ERR_SAML_AUDIENCE_403 combined with semantic proxy context surfaces BUG-3240, PB-115, CASE-8960."
+    }
+  },
+  {
+    "id": "DEMO-07",
+    "label": "Edge Case: Missing Info & Editable Signals \u2014 Vague export hang",
+    "scenario": "Interactive Signal Refinement",
+    "edge_case": "Conversational Noise + Missing Version",
+    "ticket_id": "CASE-9135",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "",
+    "component": "",
+    "ticket_text": "Hey there! CC'ing our account manager Sarah as well. Basically our analysts say exports just hang and freeze up when trying to pull spreadsheets from the reporting portal. Let me know what logs you need!",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842"
+      ],
+      "expected_alerts": [],
+      "notes": "Version omitted in intake; missing_info prompts TSR to ask for product version and file format. TSR can add v4.1 chip and re-run."
+    }
+  },
+  {
+    "id": "DEMO-08",
+    "label": "Edge Case: Single Active Peer Incident \u2014 Gateway TLS ALPN reset (v4.2)",
+    "scenario": "Active Incident (Single Peer)",
+    "edge_case": "Concurrent Active Case Without Bug Yet",
+    "ticket_id": "CASE-9140",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Gateway",
+    "ticket_text": "Mobile app users on our v4.2 Gateway are getting ERR_TLS_ALPN_RESET errors intermittently during TLS handshake since we turned on HTTP/3 ingress.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9097"
+      ],
+      "bugs": [],
+      "playbooks": [
+        "PB-126"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "ACTIVE_INCIDENT"
+      ],
+      "notes": "Matches single open peer case CASE-9097 (investigating by Priya Nair, no linked bug yet) and diagnostic playbook PB-126."
+    }
+  }
+]

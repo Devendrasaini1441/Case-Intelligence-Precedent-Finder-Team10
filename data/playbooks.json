@@ -1,0 +1,773 @@
+[
+  {
+    "id": "PB-104",
+    "title": "Mitigating CSV Serializer Thread-Pool Starvation on Report Export",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "SSH/CLI admin access to Reporting nodes; maintenance window not required (rolling reload supported).",
+    "steps": [
+      "Verify serializer thread saturation in logs: grep -i 'CsvExportSerializer pool exhausted' /var/log/nexus/reporting.log",
+      "Enable non-blocking streaming export: nexusctl config set reporting.csv.async_streaming true",
+      "Expand export executor pool size: nexusctl config set reporting.csv.pool_size 32",
+      "Restart the reporting worker cleanly: systemctl restart nexus-reporting-worker"
+    ],
+    "verification_steps": [
+      "Run a >50k-row CSV export from the Reporting UI and confirm download starts within 3 seconds.",
+      "Check active executor queue depth returns to 0: nexusctl metrics get reporting.csv.queue_depth"
+    ],
+    "rollback_notes": "Revert reporting.csv.async_streaming=false and reporting.csv.pool_size=8, then restart nexus-reporting-worker.",
+    "created_at": "2026-09-15T12:00:00Z"
+  },
+  {
+    "id": "PB-109",
+    "title": "Mitigating v4.2 Batch Worker Pool Exhaustion",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Cluster admin access to v4.2 Gateway / Batch Sync nodes and PostgreSQL connection headroom >= 150.",
+    "steps": [
+      "Inspect active batch worker pool metrics: nexus-cli gateway metrics --filter batch_worker.pool",
+      "Raise max DB connections per worker: nexus-cli gateway config set batch_worker.max_db_connections 128",
+      "Set explicit connection lease timeout: nexus-cli gateway config set batch_worker.connection_lease_timeout_ms 15000",
+      "Reload gateway async worker without dropping ingress: systemctl reload nexus-gateway-worker"
+    ],
+    "verification_steps": [
+      "Trigger a manual batch sync and verify progress advances smoothly past the 80% commit barrier.",
+      "Confirm zero ERR_SYNC_TIMEOUT_804 events in /var/log/nexus/gateway-batch.log for 15 minutes."
+    ],
+    "rollback_notes": "Reset batch_worker.max_db_connections=32 and reload nexus-gateway-worker if DB connection limits are approached.",
+    "created_at": "2026-12-03T08:10:00Z"
+  },
+  {
+    "id": "PB-072",
+    "title": "v3.x Legacy JWT Clock Skew Bypass (DEPRECATED on v4.x)",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.4",
+      "v3.6",
+      "v3.8"
+    ],
+    "applicable_versions": [
+      "v3.4",
+      "v3.6",
+      "v3.8"
+    ],
+    "status": "deprecated",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Applies ONLY to NexusCore v3.4-v3.8. Unsafe and unsupported on v4.0+.",
+    "steps": [
+      "Disable strict not-before validation: nexus-auth config set auth.jwt.disable_nbf_validation true",
+      "Start edge filter with legacy HS256 fallback flag: nexus-auth --legacy-hs256-fallback",
+      "Restart auth edge daemon: systemctl restart nexus-auth-edge"
+    ],
+    "verification_steps": [
+      "Confirm ERR_JWT_CLOCK_SKEW_401 stops appearing on v3.x edge nodes."
+    ],
+    "rollback_notes": "Remove --legacy-hs256-fallback and set auth.jwt.disable_nbf_validation=false once NTP is healthy.",
+    "created_at": "2025-11-05T09:30:00Z"
+  },
+  {
+    "id": "PB-112",
+    "title": "Resolving S3 Incremental Checkpoint Lock Deadlock (ERR_CHKPT_LOCK_502)",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Confirm ERR_CHKPT_LOCK_502 in batch-sync.log and verify no active compaction job is mid-commit.",
+    "steps": [
+      "Check for lock inversion stack trace: grep 'ERR_CHKPT_LOCK_502' /var/log/nexus/batch-sync.log",
+      "Enforce canonical lock ordering: nexus-cli batch config set batch.checkpoint.lock_ordering canonical",
+      "Defer compaction during flush window: nexus-cli batch config set batch.checkpoint.compaction_defer_ms 5000",
+      "Restart batch sync coordinator: systemctl restart nexus-batch-sync"
+    ],
+    "verification_steps": [
+      "Run incremental S3 sync and confirm checkpoint state transitions to COMMITTED."
+    ],
+    "rollback_notes": "Reset batch.checkpoint.lock_ordering=default and restart nexus-batch-sync.",
+    "created_at": "2026-08-20T10:45:00Z"
+  },
+  {
+    "id": "PB-115",
+    "title": "Fixing SAML Assertion Audience 403 Behind Reverse Proxy",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Verify L7 load balancer sets X-Forwarded-Proto: https.",
+    "steps": [
+      "Inspect SAML failure reason: grep 'ERR_SAML_AUDIENCE_403' /var/log/nexus/auth.log",
+      "Trust upstream forwarded protocol: nexus-auth config set auth.saml.trust_forwarded_proto true",
+      "Pin explicit public SP Entity ID: nexus-auth config set auth.saml.explicit_entity_id https://sso.example.com/sp",
+      "Reload auth service: systemctl reload nexus-auth"
+    ],
+    "verification_steps": [
+      "Test IdP-initiated and SP-initiated SAML login and confirm HTTP 200 callback."
+    ],
+    "rollback_notes": "Set auth.saml.trust_forwarded_proto=false and reload nexus-auth.",
+    "created_at": "2026-10-09T11:00:00Z"
+  },
+  {
+    "id": "PB-120",
+    "title": "Diagnostic Bundle & Thread Dump Collection for Gateway Incidents",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "diagnostic",
+    "prerequisites": "Read-only diagnostics; safe to run on production nodes without restart.",
+    "steps": [
+      "Capture sanitized diagnostic bundle: nexus-diag collect --component gateway --since 2h --redact-secrets",
+      "Record live thread dump and socket states: nexus-diag threads --pid-of nexus-gateway --output /tmp/gw-threads.txt",
+      "Export recent error counters: nexus-cli gateway metrics --errors-only --window 60m > /tmp/gw-errors.json",
+      "Attach /tmp/nexus-diag-*.tar.gz and /tmp/gw-threads.txt to the escalation ticket."
+    ],
+    "verification_steps": [
+      "Verify archive integrity with tar -tzf /tmp/nexus-diag-*.tar.gz and confirm PII redaction."
+    ],
+    "rollback_notes": "Read-only collection; remove temporary files in /tmp after uploading.",
+    "created_at": "2026-10-01T08:00:00Z"
+  },
+  {
+    "id": "PB-118",
+    "title": "Diagnostic Trace Capture for Auth, OIDC & Federation Failures",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "diagnostic",
+    "prerequisites": "Do NOT enable debug token logging in production without secret masking enabled.",
+    "steps": [
+      "Check NTP clock drift across edge nodes: chronyc tracking && timedatectl status",
+      "Collect redacted auth trace for 10 minutes: nexus-diag auth-trace --duration 10m --mask-tokens",
+      "Capture JWKS/HSM key rotation audit log: nexus-auth audit-keys --last 24h > /tmp/auth-keys.log",
+      "Upload bundle to L3 escalation queue without altering security flags."
+    ],
+    "verification_steps": [
+      "Confirm clock offset is <50ms and no unmasked bearer tokens exist in /tmp/auth-keys.log."
+    ],
+    "rollback_notes": "Auth trace auto-expires after 10 minutes; zero persistent config changes.",
+    "created_at": "2026-10-05T09:00:00Z"
+  },
+  {
+    "id": "PB-121",
+    "title": "Diagnostic Telemetry & Heap Snapshot for Reporting Timeouts",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "diagnostic",
+    "prerequisites": "Ensure >=4GB free disk on /var/tmp before capturing heap histogram.",
+    "steps": [
+      "List stalled export jobs: nexusctl jobs list --component reporting --state running --min-age 60s",
+      "Capture worker thread histogram: nexus-diag threads --component reporting --output /tmp/rep-threads.txt",
+      "Export slow query profile: nexusctl reporting slow-queries --last 2h > /tmp/rep-slow.json"
+    ],
+    "verification_steps": [
+      "Confirm output files are non-empty and attach to case."
+    ],
+    "rollback_notes": "Read-only operation.",
+    "created_at": "2026-10-07T10:00:00Z"
+  },
+  {
+    "id": "PB-122",
+    "title": "Diagnostic Pipeline & Checkpoint State Capture for Batch Sync",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "diagnostic",
+    "prerequisites": "Read-only checkpoint inspection.",
+    "steps": [
+      "Dump active batch sync state machine: nexus-cli batch inspect --all-running > /tmp/batch-state.json",
+      "Capture DB/sink connection pool wait stats: nexus-diag pool-stats --component batch_sync",
+      "Collect last 5000 log lines: journalctl -u nexus-batch-sync -n 5000 > /tmp/batch-sync.log"
+    ],
+    "verification_steps": [
+      "Verify /tmp/batch-state.json includes current stage percentage and lock wait queue."
+    ],
+    "rollback_notes": "Read-only operation.",
+    "created_at": "2026-10-08T10:30:00Z"
+  },
+  {
+    "id": "PB-101",
+    "title": "Gateway WebSocket Idle Keepalive Tuning",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Gateway v4.0/v4.1.",
+    "steps": [
+      "Set gateway.ws.heartbeat_interval_ms=20000 via nexus-cli gateway config",
+      "Reload gateway service: systemctl reload nexus-gateway"
+    ],
+    "verification_steps": [
+      "Hold idle WebSocket open for 180s and confirm zero close frames."
+    ],
+    "rollback_notes": "Revert heartbeat_interval_ms to 0.",
+    "created_at": "2026-06-12T09:00:00Z"
+  },
+  {
+    "id": "PB-102",
+    "title": "Gateway Rate Limiter Redis Static Lua Bundle Recovery",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "applicable_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Redis admin access.",
+    "steps": [
+      "Enable static bundle: nexus-cli gateway config set ratelimit.use_static_lua_bundle true",
+      "Flush Redis script cache: redis-cli SCRIPT FLUSH",
+      "Restart gateway pods sequentially."
+    ],
+    "verification_steps": [
+      "Monitor Redis INFO commandstats for zero NOSCRIPT errors."
+    ],
+    "rollback_notes": "Set ratelimit.use_static_lua_bundle=false.",
+    "created_at": "2026-06-25T10:00:00Z"
+  },
+  {
+    "id": "PB-103",
+    "title": "Mitigating Gateway mTLS CRL Refresh 502 Spikes",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Coordinate CRL refresh window with InfoSec.",
+    "steps": [
+      "Extend CRL interval: nexus-cli gateway config set mtls.crl_refresh_minutes 180",
+      "Reload gateway configuration."
+    ],
+    "verification_steps": [
+      "Confirm 502 rate drops to 0% during top-of-hour."
+    ],
+    "rollback_notes": "Restore mtls.crl_refresh_minutes=15.",
+    "created_at": "2026-11-11T10:00:00Z"
+  },
+  {
+    "id": "PB-105",
+    "title": "Gateway HTTP/2 gRPC Transcoder Int64 Precision Workaround",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Client must parse stringified 64-bit IDs.",
+    "steps": [
+      "Add header policy X-Nexus-Int64-As-String: true on affected route.",
+      "Reload route table: nexus-cli gateway routes reload"
+    ],
+    "verification_steps": [
+      "Compare JSON ID field against backend DB row."
+    ],
+    "rollback_notes": "Remove header policy.",
+    "created_at": "2026-07-19T10:00:00Z"
+  },
+  {
+    "id": "PB-106",
+    "title": "Gateway DNS Failover Circuit Breaker Reset",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Confirm upstream DNS TTL <= 30s.",
+    "steps": [
+      "Set networkaddress.cache.ttl=10 in /etc/nexus/gateway.jvmopts",
+      "Rolling restart nexus-gateway nodes."
+    ],
+    "verification_steps": [
+      "Verify circuit breaker transitions to CLOSED within 15s."
+    ],
+    "rollback_notes": "Remove ttl override.",
+    "created_at": "2026-09-29T10:00:00Z"
+  },
+  {
+    "id": "PB-107",
+    "title": "Reporting PDF Blank Chart SVG Rasterization Fix",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Reporting worker access.",
+    "steps": [
+      "Enable server SVG rasterizer: nexusctl config set reporting.pdf.server_svg_raster true",
+      "Restart nexus-reporting-worker."
+    ],
+    "verification_steps": [
+      "Generate test PDF report and verify chart labels render."
+    ],
+    "rollback_notes": "Set server_svg_raster=false.",
+    "created_at": "2026-08-30T10:00:00Z"
+  },
+  {
+    "id": "PB-108",
+    "title": "Reporting OLAP Pivot Spill-to-Disk Configuration",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v3.8",
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v3.8",
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Ensure 20GB free NVMe scratch on /var/nexus/spill.",
+    "steps": [
+      "Set spill threshold: nexusctl config set reporting.olap.spill_threshold_mb 512",
+      "Restart reporting-olap pod."
+    ],
+    "verification_steps": [
+      "Re-run multi-tenant rollup and confirm peak RSS stays below 70%."
+    ],
+    "rollback_notes": "Revert spill_threshold_mb.",
+    "created_at": "2026-08-01T10:00:00Z"
+  },
+  {
+    "id": "PB-110",
+    "title": "Reporting Scheduler Cron Lock TTL Extension",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Multiple reporting-scheduler replicas.",
+    "steps": [
+      "Increase lock TTL: nexusctl config set reporting.scheduler.lock_ttl_seconds 300",
+      "Reload scheduler deployment."
+    ],
+    "verification_steps": [
+      "Verify only one digest email is sent per schedule run."
+    ],
+    "rollback_notes": "Set lock_ttl_seconds=60.",
+    "created_at": "2026-11-19T10:00:00Z"
+  },
+  {
+    "id": "PB-111",
+    "title": "Reporting XLSX UTF-8 SharedStrings Compatibility Patch",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "None.",
+    "steps": [
+      "Force UTF-8 BOM: nexusctl config set reporting.xlsx.force_utf8_shared_strings true",
+      "Restart nexus-reporting-worker."
+    ],
+    "verification_steps": [
+      "Open exported .xlsx in Excel and confirm CJK characters render."
+    ],
+    "rollback_notes": "Set force_utf8_shared_strings=false.",
+    "created_at": "2026-10-13T10:00:00Z"
+  },
+  {
+    "id": "PB-113",
+    "title": "Batch Sync Kafka Rebalance Lag Mitigation",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Kafka consumer group restart permitted.",
+    "steps": [
+      "Set batch.kafka.max_poll_records=250",
+      "Set batch.kafka.session_timeout_ms=45000",
+      "Rolling restart batch-sync consumers."
+    ],
+    "verification_steps": [
+      "Trigger controlled rebalance and verify lag recovers <60s."
+    ],
+    "rollback_notes": "Restore max_poll_records=500.",
+    "created_at": "2026-09-10T10:00:00Z"
+  },
+  {
+    "id": "PB-114",
+    "title": "Batch Sync CDC Strip NUL Bytes Transform",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Confirm downstream target accepts sanitized JSON strings.",
+    "steps": [
+      "Enable transform: nexus-cli batch pipeline set --id <pipeline> --transform strip_nul_bytes=true",
+      "Resume paused CDC connector."
+    ],
+    "verification_steps": [
+      "Verify Snowflake COPY completes without invalid escape errors."
+    ],
+    "rollback_notes": "Disable strip_nul_bytes transform.",
+    "created_at": "2026-11-23T10:00:00Z"
+  },
+  {
+    "id": "PB-116",
+    "title": "Batch Sync Azure Blob 412 Serial Block Upload Mitigation",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Expect ~15% lower Azure throughput while serialized.",
+    "steps": [
+      "Set batch.sink.azure.parallel_block_uploads=1",
+      "Reload batch sync sink worker."
+    ],
+    "verification_steps": [
+      "Confirm 412 PreconditionFailed errors stop."
+    ],
+    "rollback_notes": "Restore parallel_block_uploads=4 after upgrading to v4.3.",
+    "created_at": "2026-11-05T10:00:00Z"
+  },
+  {
+    "id": "PB-117",
+    "title": "Auth OAuth2 Refresh Token Grace Window Workaround",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Auth service v4.1+.",
+    "steps": [
+      "Set grace window: nexus-auth config set auth.oauth2.refresh_grace_window_ms 5000",
+      "Reload auth-service pods."
+    ],
+    "verification_steps": [
+      "Open 3 concurrent browser tabs and confirm silent refresh succeeds."
+    ],
+    "rollback_notes": "Set refresh_grace_window_ms=0.",
+    "created_at": "2026-11-27T10:00:00Z"
+  },
+  {
+    "id": "PB-119",
+    "title": "Auth LDAP Nested Group Cycle Guard",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "AD bind credentials valid.",
+    "steps": [
+      "Set auth.ldap.max_group_depth=4 and auth.ldap.cycle_guard=true",
+      "Restart nexus-auth."
+    ],
+    "verification_steps": [
+      "Run nexus-auth test-ldap-user and confirm <500ms lookup."
+    ],
+    "rollback_notes": "Restore default LDAP depth.",
+    "created_at": "2026-09-01T10:00:00Z"
+  },
+  {
+    "id": "PB-123",
+    "title": "Auth RBAC Cache TTL Reduction for Multi-Region Consistency",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "draft",
+    "approved": false,
+    "type": "resolution",
+    "prerequisites": "Unapproved draft; test in staging before prod.",
+    "steps": [
+      "Lower TTL: nexus-auth config set auth.rbac.local_cache_ttl_seconds 30"
+    ],
+    "verification_steps": [
+      "Observe Redis hit rate remains above 80%."
+    ],
+    "rollback_notes": "Restore local_cache_ttl_seconds=300.",
+    "created_at": "2026-11-30T10:00:00Z"
+  },
+  {
+    "id": "PB-124",
+    "title": "Gateway Envoy Route Drain Grace Period",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "applicable_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Gateway v4.0/v4.1.",
+    "steps": [
+      "Set gateway.reload.drain_grace_seconds=30",
+      "Reload control plane."
+    ],
+    "verification_steps": [
+      "Run route reload under h2load and confirm 0 RST_STREAM errors."
+    ],
+    "rollback_notes": "Set drain_grace_seconds=0.",
+    "created_at": "2026-08-06T10:00:00Z"
+  },
+  {
+    "id": "PB-125",
+    "title": "Batch Sync Parquet Bind-By-Name Schema Evolution Fix",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "applicable_versions": [
+      "v4.2"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "resolution",
+    "prerequisites": "Batch Sync v4.2.",
+    "steps": [
+      "Set batch.parquet.bind_by_name=true",
+      "Restart parquet sink worker."
+    ],
+    "verification_steps": [
+      "Verify schema evolution job commits cleanly."
+    ],
+    "rollback_notes": "Set bind_by_name=false.",
+    "created_at": "2026-11-13T10:00:00Z"
+  },
+  {
+    "id": "PB-126",
+    "title": "Gateway TLS Handshake & ALPN Diagnostic Capture",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "applicable_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "status": "approved",
+    "approved": true,
+    "type": "diagnostic",
+    "prerequisites": "Packet capture capability on ingress interface.",
+    "steps": [
+      "Capture TLS ClientHello/Alert frames: tcpdump -i eth0 -w /tmp/tls-alpn.pcap port 443 -c 2000",
+      "Check ALPN negotiation logs: grep 'ERR_TLS_ALPN_RESET' /var/log/nexus/gateway.log"
+    ],
+    "verification_steps": [
+      "Inspect pcap in tshark for ALPN protocol list."
+    ],
+    "rollback_notes": "Stop tcpdump and delete pcap after upload.",
+    "created_at": "2026-12-01T14:00:00Z"
+  }
+]

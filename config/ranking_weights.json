@@ -1,0 +1,41 @@
+{
+  "weights": {
+    "semantic": 0.40,
+    "lexical": 0.22,
+    "version_alignment": 0.18,
+    "resolution_validity": 0.14,
+    "recency": 0.06
+  },
+  "component_match_boost": 0.08,
+  "rrf_k": 60,
+  "top_k_per_source": 12,
+  "top_n_returned": 5,
+  "version_scores": {
+    "exact": 1.0,
+    "compatible": 0.78,
+    "unknown": 0.45,
+    "mismatch": 0.0
+  },
+  "version_mismatch_penalty": 0.35,
+  "resolution_validity_scores": {
+    "approved_playbook": 1.0,
+    "confirmed_fix": 1.0,
+    "fixed_bug": 0.95,
+    "fix_in_progress_bug": 0.85,
+    "open_bug": 0.75,
+    "active_case": 0.80,
+    "unverified_playbook": 0.55,
+    "unverified_workaround": 0.50,
+    "wont_fix_bug": 0.35,
+    "closed_no_response": 0.20,
+    "speculative": 0.20
+  },
+  "guardrails": {
+    "active_incident_threshold": 0.52,
+    "novel_issue_confidence_threshold": 0.44,
+    "minimum_display_relevance": 0.28,
+    "feedback_confirmed_boost_per_vote": 0.05,
+    "feedback_max_boost": 0.15
+  },
+  "triage_time_saved_assumption_minutes": 18
+}

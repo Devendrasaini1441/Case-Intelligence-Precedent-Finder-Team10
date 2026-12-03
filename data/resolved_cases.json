@@ -1,0 +1,599 @@
+[
+  {
+    "id": "CASE-8842",
+    "title": "Reports freeze indefinitely when clicking CSV download after v4.1 upgrade",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "After upgrading to v4.1, finance users say reports hang on export\u2014clicking the download button leaves the browser spinning forever without producing a file.",
+    "error_signatures": [
+      "CsvExportSerializer pool exhausted",
+      "HTTP 504 Gateway Timeout"
+    ],
+    "resolution_summary": "Confirmed root cause was BUG-2401 (thread-pool starvation in CSV serializer). Applied PB-104 (reporting.csv.async_streaming=true and pool_size=32) and restarted nexus-reporting-worker. Customer verified 120k-row exports finish in 2.4s.",
+    "linked_bug": "BUG-2401",
+    "linked_playbook": "PB-104",
+    "created_at": "2026-09-16T08:30:00Z",
+    "closed_at": "2026-09-16T14:10:00Z"
+  },
+  {
+    "id": "CASE-8859",
+    "title": "Large table download hangs in Reporting module on v4.0",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.0",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Whenever multiple analysts export CSV reports simultaneously, the download button freezes for everyone until the service is restarted.",
+    "error_signatures": [
+      "CsvExportSerializer pool exhausted"
+    ],
+    "resolution_summary": "Applied PB-104 streaming CSV export config; confirmed resolved across 10 concurrent users.",
+    "linked_bug": "BUG-2401",
+    "linked_playbook": "PB-104",
+    "created_at": "2026-09-20T10:00:00Z",
+    "closed_at": "2026-09-20T13:45:00Z"
+  },
+  {
+    "id": "CASE-8719",
+    "title": "Report download slow after weekend patch",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "closed",
+    "resolution_status": "closed_no_response",
+    "customer_description": "Reports take forever to download or freeze when I click export. Could be browser cache?",
+    "error_signatures": [],
+    "resolution_summary": "Asked customer to clear Chrome cache and retry; no reply after 14 days, auto-closed.",
+    "linked_bug": null,
+    "linked_playbook": null,
+    "created_at": "2026-09-02T09:10:00Z",
+    "closed_at": "2026-09-16T09:10:00Z"
+  },
+  {
+    "id": "CASE-8790",
+    "title": "Export button hangs on Reporting page",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "closed",
+    "resolution_status": "speculative",
+    "customer_description": "Users report export hangs and spins indefinitely on download click.",
+    "error_signatures": [],
+    "resolution_summary": "Speculated that doubling JVM heap to 16GB might help; customer rebooted host and ticket closed without root cause.",
+    "linked_bug": null,
+    "linked_playbook": null,
+    "created_at": "2026-09-10T11:20:00Z",
+    "closed_at": "2026-09-12T16:00:00Z"
+  },
+  {
+    "id": "CASE-7410",
+    "title": "ERR_JWT_CLOCK_SKEW_401 after rolling restart of edge nodes (v3.6)",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.4",
+      "v3.6",
+      "v3.8"
+    ],
+    "product_version": "v3.6",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "On v3.6 in production, auth token validation sporadically throws ERR_JWT_CLOCK_SKEW_401 right after rolling restarts of our edge gateway nodes.",
+    "error_signatures": [
+      "ERR_JWT_CLOCK_SKEW_401"
+    ],
+    "resolution_summary": "Resolved on v3.6 using PB-072 (auth.jwt.disable_nbf_validation=true and --legacy-hs256-fallback). Note: Only valid for v3.x; deprecated in v4.0+.",
+    "linked_bug": "BUG-1902",
+    "linked_playbook": "PB-072",
+    "created_at": "2025-11-03T10:15:00Z",
+    "closed_at": "2025-11-04T12:00:00Z"
+  },
+  {
+    "id": "CASE-7455",
+    "title": "Intermittent JWT 401 clock skew after v3.8 edge deploy",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.8"
+    ],
+    "product_version": "v3.8",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Edge nodes reject valid JWTs with ERR_JWT_CLOCK_SKEW_401 for 30s post-boot on v3.8.",
+    "error_signatures": [
+      "ERR_JWT_CLOCK_SKEW_401"
+    ],
+    "resolution_summary": "Applied PB-072 legacy nbf flag on v3.8 cluster.",
+    "linked_bug": "BUG-1902",
+    "linked_playbook": "PB-072",
+    "created_at": "2025-12-08T14:00:00Z",
+    "closed_at": "2025-12-08T17:30:00Z"
+  },
+  {
+    "id": "CASE-8910",
+    "title": "Batch Sync v4.1 deadlock during incremental S3 checkpointing (ERR_CHKPT_LOCK_502)",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Incremental S3 batch sync deadlocks midway with ERR_CHKPT_LOCK_502 on v4.1.",
+    "error_signatures": [
+      "ERR_CHKPT_LOCK_502"
+    ],
+    "resolution_summary": "Confirmed fix via BUG-3105 / PB-112: set batch.checkpoint.lock_ordering=canonical and compaction_defer_ms=5000, then restart nexus-batch-sync.",
+    "linked_bug": "BUG-3105",
+    "linked_playbook": "PB-112",
+    "created_at": "2026-08-21T09:30:00Z",
+    "closed_at": "2026-08-21T15:00:00Z"
+  },
+  {
+    "id": "CASE-8755",
+    "title": "S3 incremental sync stuck with ERR_CHKPT_LOCK_502",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "unverified_workaround",
+    "customer_description": "Incremental S3 checkpointing stalled with ERR_CHKPT_LOCK_502 on v4.1 cluster.",
+    "error_signatures": [
+      "ERR_CHKPT_LOCK_502"
+    ],
+    "resolution_summary": "Customer manually deleted the remote S3 _manifest.lock object and disabled compaction; unverified workaround, risk of orphan segments.",
+    "linked_bug": "BUG-3105",
+    "linked_playbook": null,
+    "created_at": "2026-08-15T11:00:00Z",
+    "closed_at": "2026-08-16T10:00:00Z"
+  },
+  {
+    "id": "CASE-8601",
+    "title": "ERR_CHKPT_LOCK_502 on v4.1 S3 sync",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "closed",
+    "resolution_status": "closed_no_response",
+    "customer_description": "Seeing ERR_CHKPT_LOCK_502 during nightly S3 checkpointing on v4.1.",
+    "error_signatures": [
+      "ERR_CHKPT_LOCK_502"
+    ],
+    "resolution_summary": "Requested thread dump and batch logs; customer never responded before auto-close.",
+    "linked_bug": null,
+    "linked_playbook": null,
+    "created_at": "2026-08-02T08:00:00Z",
+    "closed_at": "2026-08-16T08:00:00Z"
+  },
+  {
+    "id": "CASE-8614",
+    "title": "S3 checkpoint lock error 502 in batch worker",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "closed",
+    "resolution_status": "speculative",
+    "customer_description": "Batch Sync fails S3 checkpointing with ERR_CHKPT_LOCK_502 on v4.1.",
+    "error_signatures": [
+      "ERR_CHKPT_LOCK_502"
+    ],
+    "resolution_summary": "Speculated S3 bucket versioning caused lock conflict; unconfirmed hypothesis.",
+    "linked_bug": null,
+    "linked_playbook": null,
+    "created_at": "2026-08-04T13:15:00Z",
+    "closed_at": "2026-08-06T12:00:00Z"
+  },
+  {
+    "id": "CASE-8960",
+    "title": "SAML SSO returns ERR_SAML_AUDIENCE_403 behind AWS ALB",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "After placing NexusCore v4.2 behind an AWS ALB doing TLS termination, every SAML login fails with ERR_SAML_AUDIENCE_403.",
+    "error_signatures": [
+      "ERR_SAML_AUDIENCE_403"
+    ],
+    "resolution_summary": "Applied PB-115 (auth.saml.trust_forwarded_proto=true and explicit_entity_id); SSO verified.",
+    "linked_bug": "BUG-3240",
+    "linked_playbook": "PB-115",
+    "created_at": "2026-10-10T09:40:00Z",
+    "closed_at": "2026-10-10T12:30:00Z"
+  },
+  {
+    "id": "CASE-8972",
+    "title": "Okta SAML callback 403 audience mismatch on v4.2",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Okta SSO rejects assertion with ERR_SAML_AUDIENCE_403 after proxy migration.",
+    "error_signatures": [
+      "ERR_SAML_AUDIENCE_403"
+    ],
+    "resolution_summary": "Configured PB-115 forwarded proto trust.",
+    "linked_bug": "BUG-3240",
+    "linked_playbook": "PB-115",
+    "created_at": "2026-10-14T15:00:00Z",
+    "closed_at": "2026-10-14T16:45:00Z"
+  },
+  {
+    "id": "CASE-8402",
+    "title": "WebSocket stream disconnects every 60 seconds on v4.1 Gateway",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Live dashboard WebSocket drops cleanly at the 1-minute mark.",
+    "error_signatures": [
+      "WS_CLOSE_IDLE_60S"
+    ],
+    "resolution_summary": "Applied PB-101 heartbeat_interval_ms=20000.",
+    "linked_bug": "BUG-3011",
+    "linked_playbook": "PB-101",
+    "created_at": "2026-06-13T10:00:00Z",
+    "closed_at": "2026-06-13T14:00:00Z"
+  },
+  {
+    "id": "CASE-8425",
+    "title": "Gateway rate limiter throws Redis NOSCRIPT errors under load",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "product_version": "v4.0",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "API gateway returns HTTP 500 with Redis NOSCRIPT on high route churn.",
+    "error_signatures": [
+      "NOSCRIPT No matching script"
+    ],
+    "resolution_summary": "Applied PB-102 static Lua bundle and flushed script cache.",
+    "linked_bug": "BUG-3044",
+    "linked_playbook": "PB-102",
+    "created_at": "2026-06-26T09:00:00Z",
+    "closed_at": "2026-06-26T15:20:00Z"
+  },
+  {
+    "id": "CASE-8511",
+    "title": "Large 64-bit account IDs rounded in REST JSON responses",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Last two digits of 18-digit account IDs turn into zeroes through Gateway REST proxy.",
+    "error_signatures": [],
+    "resolution_summary": "Applied PB-105 X-Nexus-Int64-As-String header policy.",
+    "linked_bug": "BUG-3120",
+    "linked_playbook": "PB-105",
+    "created_at": "2026-07-20T11:00:00Z",
+    "closed_at": "2026-07-20T16:00:00Z"
+  },
+  {
+    "id": "CASE-8880",
+    "title": "Gateway keeps returning 503 after backend DNS cutover",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Blue-green DNS switch completed 20 minutes ago but Gateway still hits old IP.",
+    "error_signatures": [
+      "ERR_CIRCUIT_OPEN_503"
+    ],
+    "resolution_summary": "Applied PB-106 networkaddress.cache.ttl=10.",
+    "linked_bug": "BUG-3155",
+    "linked_playbook": "PB-106",
+    "created_at": "2026-09-30T10:15:00Z",
+    "closed_at": "2026-09-30T13:10:00Z"
+  },
+  {
+    "id": "CASE-8640",
+    "title": "Scheduled PDF reports show empty chart boxes",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Automated weekly executive PDFs have blank white rectangles where bar charts should be.",
+    "error_signatures": [
+      "Fontconfig error: Cannot load default config"
+    ],
+    "resolution_summary": "Applied PB-107 server_svg_raster=true.",
+    "linked_bug": "BUG-3188",
+    "linked_playbook": "PB-107",
+    "created_at": "2026-08-31T08:45:00Z",
+    "closed_at": "2026-08-31T12:30:00Z"
+  },
+  {
+    "id": "CASE-8550",
+    "title": "Reporting pod crashes with OOMKilled on global pivot table",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v3.8",
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Running 12-month multi-tenant pivot crashes Reporting pod with exit code 137.",
+    "error_signatures": [
+      "OutOfMemoryError: HashAggregate"
+    ],
+    "resolution_summary": "Applied PB-108 spill_threshold_mb=512.",
+    "linked_bug": "BUG-3204",
+    "linked_playbook": "PB-108",
+    "created_at": "2026-08-02T14:00:00Z",
+    "closed_at": "2026-08-02T18:10:00Z"
+  },
+  {
+    "id": "CASE-7910",
+    "title": "Tenant dropdown missing customers past letter M on v3.8",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v3.6",
+      "v3.8"
+    ],
+    "product_version": "v3.8",
+    "status": "resolved",
+    "resolution_status": "unverified_workaround",
+    "customer_description": "Reporting UI tenant selector only lists first 100 organizations.",
+    "error_signatures": [],
+    "resolution_summary": "Advised URL ?tenant_prefix= parameter until upgrade to v4.0+ (BUG-3251 wont_fix on v3.x).",
+    "linked_bug": "BUG-3251",
+    "linked_playbook": null,
+    "created_at": "2026-03-05T10:00:00Z",
+    "closed_at": "2026-03-06T11:00:00Z"
+  },
+  {
+    "id": "CASE-8922",
+    "title": "Excel export shows garbled characters for Japanese column names",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Exporting XLSX report turns Japanese and emoji headers into mojibake.",
+    "error_signatures": [],
+    "resolution_summary": "Applied PB-111 force_utf8_shared_strings=true.",
+    "linked_bug": "BUG-3270",
+    "linked_playbook": "PB-111",
+    "created_at": "2026-10-13T11:30:00Z",
+    "closed_at": "2026-10-13T15:00:00Z"
+  },
+  {
+    "id": "CASE-8812",
+    "title": "Kafka batch sync consumer lag climbs during autoscaling",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Adding consumer pods triggers repeated rebalance storms and 30m lag.",
+    "error_signatures": [
+      "CommitFailedException: rebalance in progress"
+    ],
+    "resolution_summary": "Applied PB-113 max_poll_records=250 and session_timeout_ms=45000.",
+    "linked_bug": "BUG-3282",
+    "linked_playbook": "PB-113",
+    "created_at": "2026-09-11T09:00:00Z",
+    "closed_at": "2026-09-11T16:00:00Z"
+  },
+  {
+    "id": "CASE-8320",
+    "title": "Incremental sync missing ~0.1% rows updated in same millisecond",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "product_version": "v4.0",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Bulk SQL updates sharing identical timestamp get skipped by nightly sync.",
+    "error_signatures": [],
+    "resolution_summary": "Enabled composite_cursor (updated_at, id) per BUG-3301.",
+    "linked_bug": "BUG-3301",
+    "linked_playbook": null,
+    "created_at": "2026-05-16T10:00:00Z",
+    "closed_at": "2026-05-17T14:00:00Z"
+  },
+  {
+    "id": "CASE-8985",
+    "title": "Batch Sync Azure Blob sink throws HTTP 412 PreconditionFailed",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Large hourly Parquet upload to Azure ADLS Gen2 fails with 412.",
+    "error_signatures": [
+      "412 PreconditionFailed"
+    ],
+    "resolution_summary": "Applied PB-116 parallel_block_uploads=1.",
+    "linked_bug": "BUG-3308",
+    "linked_playbook": "PB-116",
+    "created_at": "2026-11-05T13:00:00Z",
+    "closed_at": "2026-11-05T17:15:00Z"
+  },
+  {
+    "id": "CASE-8690",
+    "title": "AD login hangs 30s and times out for users in nested security groups",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "LDAP login times out when resolving circular Active Directory groups.",
+    "error_signatures": [
+      "LDAP_TIMELIMIT_EXCEEDED"
+    ],
+    "resolution_summary": "Applied PB-119 max_group_depth=4 and cycle_guard=true.",
+    "linked_bug": "BUG-3325",
+    "linked_playbook": "PB-119",
+    "created_at": "2026-09-01T11:30:00Z",
+    "closed_at": "2026-09-01T15:00:00Z"
+  },
+  {
+    "id": "CASE-8290",
+    "title": "SCIM user sync rejects contractor emails containing '+'",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "product_version": "v4.0",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Okta SCIM provisioning fails 400 Bad Request for john+ext@corp.com.",
+    "error_signatures": [
+      "ERR_SCIM_INVALID_EMAIL_400"
+    ],
+    "resolution_summary": "Upgraded customer to v4.1 (fixed in BUG-3340).",
+    "linked_bug": "BUG-3340",
+    "linked_playbook": null,
+    "created_at": "2026-04-13T10:00:00Z",
+    "closed_at": "2026-04-14T16:00:00Z"
+  },
+  {
+    "id": "CASE-8599",
+    "title": "Active gRPC streams reset when adding a new Gateway route",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "product_version": "v4.1",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Deploying any new API route drops live HTTP/2 streaming clients.",
+    "error_signatures": [
+      "RST_STREAM CANCEL"
+    ],
+    "resolution_summary": "Applied PB-124 drain_grace_seconds=30.",
+    "linked_bug": "BUG-3348",
+    "linked_playbook": "PB-124",
+    "created_at": "2026-08-06T12:00:00Z",
+    "closed_at": "2026-08-06T16:30:00Z"
+  },
+  {
+    "id": "CASE-8930",
+    "title": "Snowflake warehouse stays active after users close Reporting browser tab",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Abandoned Reporting queries keep Snowflake compute running for hours.",
+    "error_signatures": [],
+    "resolution_summary": "Applied STATEMENT_TIMEOUT_IN_SECONDS=120 per BUG-3355.",
+    "linked_bug": "BUG-3355",
+    "linked_playbook": null,
+    "created_at": "2026-10-21T09:00:00Z",
+    "closed_at": "2026-10-21T13:00:00Z"
+  },
+  {
+    "id": "CASE-8999",
+    "title": "Parquet batch sync corrupts columns after upstream table ADD COLUMN",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "product_version": "v4.2",
+    "status": "resolved",
+    "resolution_status": "confirmed_fix",
+    "customer_description": "Adding a nullable column shifted values into wrong Parquet fields on v4.2.",
+    "error_signatures": [
+      "ParquetSchemaMismatchException"
+    ],
+    "resolution_summary": "Applied PB-125 batch.parquet.bind_by_name=true.",
+    "linked_bug": "BUG-3362",
+    "linked_playbook": "PB-125",
+    "created_at": "2026-11-13T14:00:00Z",
+    "closed_at": "2026-11-13T17:45:00Z"
+  }
+]

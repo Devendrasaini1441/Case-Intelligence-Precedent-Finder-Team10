@@ -1,0 +1,508 @@
+[
+  {
+    "id": "BUG-2401",
+    "title": "CSV export hangs due to serializer thread-pool starvation",
+    "technical_title": "Thread-pool starvation in CSV serializer under concurrent export requests",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "Unbounded synchronous row serialization in CsvExportSerializer exhausts the fixed 8-thread export executor pool when tabular datasets exceed 50k rows, causing HTTP worker threads to block indefinitely waiting for serializer futures.",
+    "workaround": "Enable async streaming in config/reporting.yml by setting reporting.csv.async_streaming=true and reporting.csv.pool_size=32, then restart nexus-reporting-worker.",
+    "linked_cases": [
+      "CASE-8842",
+      "CASE-8859",
+      "CASE-8719",
+      "CASE-8790"
+    ],
+    "created_at": "2026-09-14T10:15:00Z"
+  },
+  {
+    "id": "BUG-3312",
+    "title": "Batch sync stalls at 80% in v4.2 gateway async worker",
+    "technical_title": "Connection pool exhaustion in v4.2 async batch worker under high latency",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "fixed_in_version": null,
+    "status": "fix_in_progress",
+    "root_cause": "The v4.2 Gateway async batch worker acquires a dedicated pooled DB connection per chunk acknowledgement without releasing idle sockets during the 80% commit barrier, exhausting the default 32-connection pool and triggering ERR_SYNC_TIMEOUT_804 while host CPU and memory remain normal.",
+    "workaround": "Set batch_worker.max_db_connections=128 and batch_worker.connection_lease_timeout_ms=15000 via nexus-cli gateway config, then reload nexus-gateway-worker.",
+    "linked_cases": [
+      "CASE-9088",
+      "CASE-9093"
+    ],
+    "created_at": "2026-12-03T07:40:00Z"
+  },
+  {
+    "id": "BUG-1902",
+    "title": "Sporadic JWT 401 errors after edge restart on v3.x",
+    "technical_title": "JWT nbf drift rejection during un-synchronized edge node NTP boot in v3.x",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.4",
+      "v3.6",
+      "v3.8"
+    ],
+    "fixed_in_version": "v4.0",
+    "status": "fixed",
+    "root_cause": "In NexusCore v3.x, edge auth filters enforced zero-tolerance nbf claim checks immediately after node startup before chrony NTP sync converged, causing ERR_JWT_CLOCK_SKEW_401.",
+    "workaround": "OBSOLETE FOR v4.x: On v3.x only, set auth.jwt.disable_nbf_validation=true and pass --legacy-hs256-fallback. WARNING: Do NOT apply on v4.0+ as it weakens OIDC replay protection and fails strict issuer validation in v4.3.",
+    "linked_cases": [
+      "CASE-7410",
+      "CASE-7455"
+    ],
+    "created_at": "2025-11-02T14:20:00Z"
+  },
+  {
+    "id": "BUG-3105",
+    "title": "Incremental S3 checkpointing deadlocks with ERR_CHKPT_LOCK_502",
+    "technical_title": "Reentrant mutex inversion in S3 incremental checkpoint coordinator",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "CheckpointFlusher acquires manifest_lock before manifest_index_rwlock while CompactionDaemon acquires them in reverse order during v4.1 incremental S3 syncs, resulting in ERR_CHKPT_LOCK_502 deadlock.",
+    "workaround": "Set batch.checkpoint.lock_ordering=canonical and batch.checkpoint.compaction_defer_ms=5000 in /etc/nexus/batch.conf, then restart nexus-batch-sync.",
+    "linked_cases": [
+      "CASE-8910",
+      "CASE-8601",
+      "CASE-8614",
+      "CASE-8755"
+    ],
+    "created_at": "2026-08-19T09:00:00Z"
+  },
+  {
+    "id": "BUG-3240",
+    "title": "SAML SSO login fails with ERR_SAML_AUDIENCE_403 behind reverse proxy",
+    "technical_title": "SAML AssertionConsumerService audience URI mismatch under TLS offloading",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "Auth SAML SP validator constructs the expected AudienceRestriction from internal http:// upstream scheme rather than X-Forwarded-Proto when behind L7 load balancers, throwing ERR_SAML_AUDIENCE_403.",
+    "workaround": "Configure auth.saml.trust_forwarded_proto=true and set auth.saml.explicit_entity_id to the public HTTPS IdP SP entity URI.",
+    "linked_cases": [
+      "CASE-8960",
+      "CASE-8972"
+    ],
+    "created_at": "2026-10-08T16:10:00Z"
+  },
+  {
+    "id": "BUG-3011",
+    "title": "Gateway WebSocket proxy drops idle connections at 60s",
+    "technical_title": "Hardcoded 60s upstream keepalive reap timer in Gateway WS multiplexor",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "WSFrameMultiplexor ignores custom idle_timeout_sec and reaps channels at 60000ms.",
+    "workaround": "Enable gateway.ws.heartbeat_interval_ms=20000 to keep frames active.",
+    "linked_cases": [
+      "CASE-8402"
+    ],
+    "created_at": "2026-06-11T11:00:00Z"
+  },
+  {
+    "id": "BUG-3044",
+    "title": "Gateway rate limiter leaks Redis Lua script descriptors",
+    "technical_title": "SHA1 EVAL cache eviction storm in Gateway sliding-window rate limiter",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "fixed_in_version": "v4.1",
+    "status": "fixed",
+    "root_cause": "Per-route script SHA generation creates unbounded Redis LUA_CACHE entries causing NOSCRIPT loops.",
+    "workaround": "Set gateway.ratelimit.use_static_lua_bundle=true and flush Redis SCRIPT CACHE.",
+    "linked_cases": [
+      "CASE-8425"
+    ],
+    "created_at": "2026-06-24T13:30:00Z"
+  },
+  {
+    "id": "BUG-3089",
+    "title": "Gateway mTLS CRL reload causes brief 502 spike",
+    "technical_title": "Blocking SSLContext swap on Gateway worker event loop during CRL refresh",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "fixed_in_version": null,
+    "status": "open",
+    "root_cause": "Synchronous X509 CRL parsing executes on Netty I/O threads every 15 minutes.",
+    "workaround": "Increase gateway.mtls.crl_refresh_minutes=180 during peak traffic windows.",
+    "linked_cases": [
+      "CASE-8991"
+    ],
+    "created_at": "2026-11-10T08:45:00Z"
+  },
+  {
+    "id": "BUG-3120",
+    "title": "Gateway gRPC transcoding truncates nested int64 fields",
+    "technical_title": "JSON-to-Protobuf BigInt precision loss in Gateway HTTP/2 transcoder",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "Transcoder intermediate AST coerces 64-bit integers above 2^53 to IEEE-754 float64.",
+    "workaround": "Pass header X-Nexus-Int64-As-String: true on affected REST endpoints.",
+    "linked_cases": [
+      "CASE-8511"
+    ],
+    "created_at": "2026-07-18T10:10:00Z"
+  },
+  {
+    "id": "BUG-3155",
+    "title": "Gateway circuit breaker stays permanently open after DNS failover",
+    "technical_title": "Stale InetAddress DNS cache pinned inside HalfOpenProbeScheduler",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "HalfOpenProbeScheduler caches resolved upstream IP indefinitely instead of respecting TTL.",
+    "workaround": "Set JVM/runtime flag networkaddress.cache.ttl=10 and reload gateway.",
+    "linked_cases": [
+      "CASE-8880"
+    ],
+    "created_at": "2026-09-28T15:05:00Z"
+  },
+  {
+    "id": "BUG-3188",
+    "title": "Scheduled PDF report renders blank charts on headless Linux",
+    "technical_title": "Chromium sandbox fontconfig fallback missing in Reporting PDF renderer container",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "SVG canvas text bounding-box returns 0px width when Liberation Sans font package is absent.",
+    "workaround": "Mount /usr/share/fonts/truetype/liberation or set reporting.pdf.server_svg_raster=true.",
+    "linked_cases": [
+      "CASE-8640"
+    ],
+    "created_at": "2026-08-29T12:00:00Z"
+  },
+  {
+    "id": "BUG-3204",
+    "title": "Reporting pivot aggregation throws OOM on multi-tenant rollup",
+    "technical_title": "Unpartitioned HashAggregate state materialization in Reporting OLAP engine",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v3.8",
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "Pivot query planner disables spill-to-disk when GROUP BY cardinality > 1M keys.",
+    "workaround": "Set reporting.olap.spill_threshold_mb=512 in reporting.yml.",
+    "linked_cases": [
+      "CASE-8550"
+    ],
+    "created_at": "2026-07-30T17:25:00Z"
+  },
+  {
+    "id": "BUG-3219",
+    "title": "Scheduled email digest sends duplicate attachments",
+    "technical_title": "Non-idempotent cron lease renewal in Reporting scheduler queue",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "fixed_in_version": null,
+    "status": "fix_in_progress",
+    "root_cause": "Two scheduler pods claim the same cron job when Redis lock TTL expires before SMTP ACK.",
+    "workaround": "Set reporting.scheduler.lock_ttl_seconds=300.",
+    "linked_cases": [
+      "CASE-9012"
+    ],
+    "created_at": "2026-11-18T09:15:00Z"
+  },
+  {
+    "id": "BUG-3251",
+    "title": "Reporting dashboard filter dropdown truncates after 100 tenants",
+    "technical_title": "Missing pagination cursor in Reporting /api/v2/facets endpoint",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v3.6",
+      "v3.8"
+    ],
+    "fixed_in_version": "v4.0",
+    "status": "wont_fix",
+    "root_cause": "Hard limit=100 SQL clause in legacy v3 facet query.",
+    "workaround": "Upgrade to v4.0+ or filter tenants via URL query parameter ?tenant_prefix=.",
+    "linked_cases": [
+      "CASE-7910"
+    ],
+    "created_at": "2026-03-04T11:30:00Z"
+  },
+  {
+    "id": "BUG-3270",
+    "title": "Excel XLSX export corrupts UTF-8 emoji and CJK headers",
+    "technical_title": "Latin-1 encoding default in Reporting OpenXML SharedStrings writer",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "SharedStrings XML header omits explicit UTF-8 BOM and escapes surrogate pairs improperly.",
+    "workaround": "Set reporting.xlsx.force_utf8_shared_strings=true.",
+    "linked_cases": [
+      "CASE-8922"
+    ],
+    "created_at": "2026-10-12T14:40:00Z"
+  },
+  {
+    "id": "BUG-3282",
+    "title": "Batch Sync Kafka consumer lag spikes after partition rebalance",
+    "technical_title": "Synchronous offset commit stall during CooperativeStickyAssignor rebalance",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.0",
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "OnPartitionsRevoked flushes full 10k-record microbatch synchronously before releasing partition.",
+    "workaround": "Reduce batch.kafka.max_poll_records=250 and increase session.timeout.ms=45000.",
+    "linked_cases": [
+      "CASE-8812"
+    ],
+    "created_at": "2026-09-09T08:20:00Z"
+  },
+  {
+    "id": "BUG-3295",
+    "title": "Batch Sync Postgres CDC fails on JSONB null byte",
+    "technical_title": "Unescaped \\u0000 sequence in Batch Sync logical replication decoder",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "fixed_in_version": null,
+    "status": "open",
+    "root_cause": "PgOutput decoder passes raw NUL bytes into target Snowflake COPY JSON stage.",
+    "workaround": "Enable transform rule strip_nul_bytes=true on affected CDC pipeline.",
+    "linked_cases": [
+      "CASE-9034"
+    ],
+    "created_at": "2026-11-22T16:50:00Z"
+  },
+  {
+    "id": "BUG-3301",
+    "title": "Batch Sync backfill skips rows with identical millisecond updated_at",
+    "technical_title": "Strict > watermark predicate without tie-breaker PK in incremental sync",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "fixed_in_version": "v4.1",
+    "status": "fixed",
+    "root_cause": "Watermark query uses updated_at > last_ts rather than >= with keyset deduplication.",
+    "workaround": "Switch connector mode to composite_cursor (updated_at, id).",
+    "linked_cases": [
+      "CASE-8320"
+    ],
+    "created_at": "2026-05-15T10:05:00Z"
+  },
+  {
+    "id": "BUG-3308",
+    "title": "Batch Sync Azure Blob upload fails with 412 PreconditionFailed",
+    "technical_title": "ETag race condition on parallel part commit in Azure Blob sink",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "Concurrent worker threads reuse stale block list ETag after transient 503 retry.",
+    "workaround": "Set batch.sink.azure.parallel_block_uploads=1.",
+    "linked_cases": [
+      "CASE-8985"
+    ],
+    "created_at": "2026-11-04T13:15:00Z"
+  },
+  {
+    "id": "BUG-3319",
+    "title": "Auth OIDC refresh token rotation revokes valid parallel tab sessions",
+    "technical_title": "Zero-grace reuse detection race in OAuth2 refresh token family store",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1",
+      "v4.2",
+      "v4.3"
+    ],
+    "fixed_in_version": null,
+    "status": "fix_in_progress",
+    "root_cause": "Concurrent SPA tabs refreshing within 50ms trigger false reuse-detection family revocation.",
+    "workaround": "Set auth.oauth2.refresh_grace_window_ms=5000 in auth-service.yml.",
+    "linked_cases": [
+      "CASE-9045"
+    ],
+    "created_at": "2026-11-26T11:45:00Z"
+  },
+  {
+    "id": "BUG-3325",
+    "title": "Auth LDAP group sync times out on nested AD circular groups",
+    "technical_title": "Unbounded recursive DFS traversal in Active Directory group resolver",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "LDAP resolver lacks visited-DN cycle set when resolving nested memberOf chains.",
+    "workaround": "Set auth.ldap.max_group_depth=4 and auth.ldap.cycle_guard=true.",
+    "linked_cases": [
+      "CASE-8690"
+    ],
+    "created_at": "2026-08-30T10:00:00Z"
+  },
+  {
+    "id": "BUG-3331",
+    "title": "Auth RBAC policy cache stale across multi-region clusters",
+    "technical_title": "Missed Redis Pub/Sub invalidation when ACL role exceeds 64KB payload",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "fixed_in_version": null,
+    "status": "open",
+    "root_cause": "Policy delta broadcaster silently drops role snapshots exceeding Redis message limit.",
+    "workaround": "Reduce auth.rbac.local_cache_ttl_seconds=30 as temporary mitigation.",
+    "linked_cases": [
+      "CASE-9061"
+    ],
+    "created_at": "2026-11-29T18:20:00Z"
+  },
+  {
+    "id": "BUG-3340",
+    "title": "Auth SCIM provisioning rejects email addresses with + aliases",
+    "technical_title": "Overly strict RFC regex in SCIM v2 UserSchema email validator",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v3.8",
+      "v4.0"
+    ],
+    "fixed_in_version": "v4.1",
+    "status": "fixed",
+    "root_cause": "Validator regex rejects '+' character in local-part of userName/emails[].value.",
+    "workaround": "Upgrade to v4.1+ or strip '+' subaddressing in Okta/Entra attribute mapping.",
+    "linked_cases": [
+      "CASE-8290"
+    ],
+    "created_at": "2026-04-12T09:50:00Z"
+  },
+  {
+    "id": "BUG-3348",
+    "title": "Gateway Envoy route hot-reload drops active HTTP/2 streams",
+    "technical_title": "Immediate listener drain without GOAWAY grace period on config reload",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "fixed_in_version": "v4.2",
+    "status": "fixed",
+    "root_cause": "Control plane sends drain_timeout=0s during dynamic route table commit.",
+    "workaround": "Set gateway.reload.drain_grace_seconds=30.",
+    "linked_cases": [
+      "CASE-8599"
+    ],
+    "created_at": "2026-08-05T14:00:00Z"
+  },
+  {
+    "id": "BUG-3355",
+    "title": "Reporting Snowflake connector leaks temporary warehouse sessions",
+    "technical_title": "Missing finally-block connection close on cancelled Reporting SQL queries",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "Client browser abort cancels reactive stream before Snowflake session cleanup executes.",
+    "workaround": "Set STATEMENT_TIMEOUT_IN_SECONDS=120 on the reporting service role.",
+    "linked_cases": [
+      "CASE-8930"
+    ],
+    "created_at": "2026-10-20T11:10:00Z"
+  },
+  {
+    "id": "BUG-3362",
+    "title": "Batch Sync parquet writer fails on schema evolution column reorder",
+    "technical_title": "Positional field index mismatch in Parquet schema merger",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "fixed_in_version": "v4.3",
+    "status": "fixed",
+    "root_cause": "Parquet writer binds columns by ordinal offset instead of canonical field name.",
+    "workaround": "Set batch.parquet.bind_by_name=true.",
+    "linked_cases": [
+      "CASE-8999"
+    ],
+    "created_at": "2026-11-12T15:30:00Z"
+  }
+]

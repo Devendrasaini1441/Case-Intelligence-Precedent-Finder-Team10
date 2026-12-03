@@ -1,0 +1,480 @@
+[
+  {
+    "id": "CASE-9088",
+    "title": "v4.2 nightly batch sync stalls at 80% with ERR_SYNC_TIMEOUT_804",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-03T09:15:00Z",
+    "created_at": "2026-12-03T09:15:00Z",
+    "severity": "Sev-2",
+    "linked_bug": "BUG-3312",
+    "customer_description": "Upgraded gateway and batch worker nodes to v4.2 overnight. Every nightly batch sync reaches 80% and stalls until timing out with ERR_SYNC_TIMEOUT_804. Host CPU is at 22% and memory at 38%.",
+    "notes": "Reproduced connection pool wait queue buildup at commit barrier. Engineering linked BUG-3312 (fix_in_progress); testing PB-109 workaround with customer."
+  },
+  {
+    "id": "CASE-9093",
+    "title": "Gateway v4.2 scheduled batch job hangs near 80% completion",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Devon Brooks",
+    "opened_at": "2026-12-03T10:35:00Z",
+    "created_at": "2026-12-03T10:35:00Z",
+    "severity": "Sev-2",
+    "linked_bug": "BUG-3312",
+    "customer_description": "Since upgrading gateway cluster to v4.2 this morning, batch sync jobs consistently stall around 80% and throw timeout warnings even though server CPU and RAM look completely normal.",
+    "notes": "Likely duplicate of CASE-9088 / BUG-3312. Preparing PB-109 config check."
+  },
+  {
+    "id": "CASE-9097",
+    "title": "Gateway v4.2 sporadic ERR_TLS_ALPN_RESET from mobile SDK clients",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Priya Nair",
+    "opened_at": "2026-12-03T08:40:00Z",
+    "created_at": "2026-12-03T08:40:00Z",
+    "severity": "Sev-2",
+    "linked_bug": null,
+    "customer_description": "After enabling HTTP/3 ingress on Gateway v4.2, iOS SDK clients intermittently hit ERR_TLS_ALPN_RESET during TLS handshake negotiation.",
+    "notes": "Collecting packet captures via PB-126; no bug filed yet."
+  },
+  {
+    "id": "CASE-9012",
+    "title": "Duplicate weekly PDF digests delivered to executives",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "investigating",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-02T14:20:00Z",
+    "created_at": "2026-12-02T14:20:00Z",
+    "severity": "Sev-3",
+    "linked_bug": "BUG-3219",
+    "customer_description": "Scheduled Monday 8am report digest arrived twice with identical PDF attachments.",
+    "notes": "Applied PB-110 lock_ttl_seconds=300; monitoring next scheduled run."
+  },
+  {
+    "id": "CASE-9034",
+    "title": "Postgres CDC pipeline halts on user_events JSONB column",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-02T16:10:00Z",
+    "created_at": "2026-12-02T16:10:00Z",
+    "severity": "Sev-2",
+    "linked_bug": "BUG-3295",
+    "customer_description": "CDC sync to Snowflake stops whenever a payload includes raw \\u0000 byte in JSONB.",
+    "notes": "Testing PB-114 strip_nul_bytes transform."
+  },
+  {
+    "id": "CASE-9045",
+    "title": "Users logged out when opening second browser tab",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "investigating",
+    "assigned_tsr": "Elena Rostova",
+    "opened_at": "2026-12-02T18:05:00Z",
+    "created_at": "2026-12-02T18:05:00Z",
+    "severity": "Sev-2",
+    "linked_bug": "BUG-3319",
+    "customer_description": "Opening two dashboard tabs simultaneously revokes the OAuth refresh token family.",
+    "notes": "Linked BUG-3319; customer evaluating PB-117 grace window."
+  },
+  {
+    "id": "CASE-9061",
+    "title": "Newly granted admin permissions take 5 minutes to propagate in EU region",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "open",
+    "assigned_tsr": "Devon Brooks",
+    "opened_at": "2026-12-03T04:15:00Z",
+    "created_at": "2026-12-03T04:15:00Z",
+    "severity": "Sev-3",
+    "linked_bug": "BUG-3331",
+    "customer_description": "RBAC role updates in US-East do not reach EU-West auth nodes immediately.",
+    "notes": "Payload >64KB; matches BUG-3331."
+  },
+  {
+    "id": "CASE-8991",
+    "title": "Periodic 502 Bad Gateway burst every 15 minutes",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Priya Nair",
+    "opened_at": "2026-12-01T11:30:00Z",
+    "created_at": "2026-12-01T11:30:00Z",
+    "severity": "Sev-2",
+    "linked_bug": "BUG-3089",
+    "customer_description": "Customers see 2-second 502 spikes right at :00, :15, :30, :45 past the hour.",
+    "notes": "Matches CRL blocking refresh in BUG-3089."
+  },
+  {
+    "id": "CASE-9065",
+    "title": "Gateway Prometheus /metrics scrape times out under 10k routes",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "open",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-03T05:00:00Z",
+    "created_at": "2026-12-03T05:00:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Prometheus scrape fails after 10s when tenant count exceeds 10k dynamic routes.",
+    "notes": "Requested high-cardinality histogram flag details."
+  },
+  {
+    "id": "CASE-9068",
+    "title": "Reporting scheduled webhook fails TLS verification on internal CA",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-03T06:10:00Z",
+    "created_at": "2026-12-03T06:10:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Webhook delivery returns x509 unknown authority after custom root CA rotation.",
+    "notes": "Checking truststore mount path."
+  },
+  {
+    "id": "CASE-9070",
+    "title": "Batch Sync Oracle source ORA-01555 snapshot too old on large table",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "version": "v4.1",
+    "status": "open",
+    "assigned_tsr": "Devon Brooks",
+    "opened_at": "2026-12-02T22:00:00Z",
+    "created_at": "2026-12-02T22:00:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Full table initial load fails 4 hours in with Oracle ORA-01555.",
+    "notes": "Advising chunked range partitioning."
+  },
+  {
+    "id": "CASE-9072",
+    "title": "Auth MFA WebAuthn prompt fails inside embedded Electron webview",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Elena Rostova",
+    "opened_at": "2026-12-02T19:45:00Z",
+    "created_at": "2026-12-02T19:45:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Hardware passkey dialog never appears in desktop Electron client.",
+    "notes": "Investigating origin RP ID mismatch."
+  },
+  {
+    "id": "CASE-9074",
+    "title": "Reporting dashboard tile queries fail with BigQuery quotaExceeded",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "version": "v4.1",
+    "status": "open",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-02T15:30:00Z",
+    "created_at": "2026-12-02T15:30:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Opening executive overview triggers 28 concurrent BigQuery jobs at once.",
+    "notes": "Checking tile cache TTL."
+  },
+  {
+    "id": "CASE-9075",
+    "title": "Gateway Brotli compression corrupts chunked SSE event streams",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "investigating",
+    "assigned_tsr": "Priya Nair",
+    "opened_at": "2026-12-03T07:05:00Z",
+    "created_at": "2026-12-03T07:05:00Z",
+    "severity": "Sev-2",
+    "linked_bug": null,
+    "customer_description": "Server-Sent Events buffer until flush when Content-Encoding br is negotiated.",
+    "notes": "Reproducing with text/event-stream exclusion rule."
+  },
+  {
+    "id": "CASE-9077",
+    "title": "Batch Sync Redshift IAM role assume fails after STS regional change",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-02T12:15:00Z",
+    "created_at": "2026-12-02T12:15:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "STS AssumeRole returns InvalidClientTokenId in ap-southeast-3.",
+    "notes": "Checking regional STS endpoint override."
+  },
+  {
+    "id": "CASE-9079",
+    "title": "Auth API key rate limit counter resets unevenly across replicas",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "version": "v4.1",
+    "status": "open",
+    "assigned_tsr": "Devon Brooks",
+    "opened_at": "2026-12-01T21:00:00Z",
+    "created_at": "2026-12-01T21:00:00Z",
+    "severity": "Sev-4",
+    "linked_bug": null,
+    "customer_description": "Service account hits 429 unpredictably even below 100 req/min.",
+    "notes": "Checking Redis cluster slot pinning."
+  },
+  {
+    "id": "CASE-9080",
+    "title": "Reporting scheduled PDF export hangs on 40-page financial appendix",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-03T06:45:00Z",
+    "created_at": "2026-12-03T06:45:00Z",
+    "severity": "Sev-2",
+    "linked_bug": null,
+    "customer_description": "Chromium PDF subprocess exceeds 2GB cgroup limit on multi-table appendix.",
+    "notes": "Collected PB-121 heap snapshot."
+  },
+  {
+    "id": "CASE-9081",
+    "title": "Gateway IPv6 dual-stack healthcheck marks healthy backend down",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Priya Nair",
+    "opened_at": "2026-12-02T09:10:00Z",
+    "created_at": "2026-12-02T09:10:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Active probe uses AAAA record while backend listens only on 0.0.0.0.",
+    "notes": "Advising prefer_ipv4 probe setting."
+  },
+  {
+    "id": "CASE-9082",
+    "title": "Batch Sync SFTP connector fails SSH handshake with OpenSSH 9.8",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "version": "v4.1",
+    "status": "open",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-01T17:30:00Z",
+    "created_at": "2026-12-01T17:30:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "ssh-rsa host key algorithm rejected by partner SFTP server.",
+    "notes": "Confirming ed25519 key compatibility."
+  },
+  {
+    "id": "CASE-9083",
+    "title": "Auth Okta SCIM deprovisioning leaves orphaned API tokens active",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "investigating",
+    "assigned_tsr": "Elena Rostova",
+    "opened_at": "2026-12-02T11:20:00Z",
+    "created_at": "2026-12-02T11:20:00Z",
+    "severity": "Sev-2",
+    "linked_bug": null,
+    "customer_description": "Setting user active=false via SCIM disables UI login but PAT tokens remain valid.",
+    "notes": "Escalating PAT revocation hook review."
+  },
+  {
+    "id": "CASE-9084",
+    "title": "Reporting timezone offset off by 1 hour on DST transition week",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.0",
+      "v4.1"
+    ],
+    "version": "v4.0",
+    "status": "open",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-01T13:00:00Z",
+    "created_at": "2026-12-01T13:00:00Z",
+    "severity": "Sev-4",
+    "linked_bug": null,
+    "customer_description": "Daily rollup bucket shifts from 00:00 UTC to 01:00 UTC for Sao Paulo tenant.",
+    "notes": "Checking tzdata version in container."
+  },
+  {
+    "id": "CASE-9085",
+    "title": "Gateway WAF false positive blocks GraphQL introspection query",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.2",
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "open",
+    "assigned_tsr": "Devon Brooks",
+    "opened_at": "2026-12-03T01:40:00Z",
+    "created_at": "2026-12-03T01:40:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Rule CRS-942100 returns HTTP 403 on __schema query in dev portal.",
+    "notes": "Reviewing WAF rule exclusion."
+  },
+  {
+    "id": "CASE-9086",
+    "title": "Batch Sync Databricks Delta merge fails on decimal(38,18) overflow",
+    "product": "NexusCore Platform",
+    "component": "Batch Sync",
+    "affected_versions": [
+      "v4.3"
+    ],
+    "version": "v4.3",
+    "status": "open",
+    "assigned_tsr": "Maya Lin",
+    "opened_at": "2026-12-02T20:10:00Z",
+    "created_at": "2026-12-02T20:10:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "High-precision crypto ledger column throws ArithmeticException during MERGE.",
+    "notes": "Checking decimal precision coercion setting."
+  },
+  {
+    "id": "CASE-9087",
+    "title": "Auth Kerberos SPNEGO fallback fails on Chrome Linux",
+    "product": "NexusCore Platform",
+    "component": "Auth",
+    "affected_versions": [
+      "v4.1"
+    ],
+    "version": "v4.1",
+    "status": "open",
+    "assigned_tsr": "Elena Rostova",
+    "opened_at": "2026-12-01T15:45:00Z",
+    "created_at": "2026-12-01T15:45:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Negotiate header ignored when keytab principal uses uppercase realm.",
+    "notes": "Checking krb5.conf rdns setting."
+  },
+  {
+    "id": "CASE-9089",
+    "title": "Reporting S3 archive bucket KMS AccessDenied on cross-account role",
+    "product": "NexusCore Platform",
+    "component": "Reporting",
+    "affected_versions": [
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Carlos Vega",
+    "opened_at": "2026-12-02T08:30:00Z",
+    "created_at": "2026-12-02T08:30:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Scheduled Parquet archive fails writing encrypted object to customer KMS CMK.",
+    "notes": "Waiting on customer IAM KMS key policy screenshot."
+  },
+  {
+    "id": "CASE-9091",
+    "title": "Gateway CORS preflight OPTIONS stripped on custom error 401",
+    "product": "NexusCore Platform",
+    "component": "Gateway",
+    "affected_versions": [
+      "v4.1",
+      "v4.2"
+    ],
+    "version": "v4.2",
+    "status": "open",
+    "assigned_tsr": "Priya Nair",
+    "opened_at": "2026-12-03T03:20:00Z",
+    "created_at": "2026-12-03T03:20:00Z",
+    "severity": "Sev-3",
+    "linked_bug": null,
+    "customer_description": "Browser blocks 401 response body because Access-Control-Allow-Origin is omitted on auth failure.",
+    "notes": "Checking error-response header injection middleware."
+  }
+]

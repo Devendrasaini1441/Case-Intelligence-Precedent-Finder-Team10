@@ -1,3 +1,54 @@
 {
-  "events": []
+  "events": [
+    {
+      "id": "FB-0001",
+      "ticket_id": "CASE-9104",
+      "item_id": "CASE-9088",
+      "action": "duplicate",
+      "query_text": "Since upgrading our gateway nodes to v4.2 last night, nightly batch syncs stall at 80% with timeout warning (ERR_SYNC_TIMEOUT_804), even tho",
+      "component": "Batch Sync",
+      "notes": "",
+      "timestamp": "2026-12-03T08:16:36.494667+00:00"
+    },
+    {
+      "id": "FB-0002",
+      "ticket_id": "CASE-9185",
+      "item_id": "CASE-9084",
+      "action": "duplicate",
+      "query_text": "Since 2026-12-03 07:45 UTC, the Reporting dashboard UI looks broken and PDF charts render as blank white boxes on v4.2.",
+      "component": "Reporting",
+      "notes": "",
+      "timestamp": "2026-12-03T08:20:33.940342+00:00"
+    },
+    {
+      "id": "FB-0003",
+      "ticket_id": "CASE-9185",
+      "item_id": "CASE-9082",
+      "action": "confirmed_fix",
+      "query_text": "Since 2026-12-03 07:45 UTC, the Reporting dashboard UI looks broken and PDF charts render as blank white boxes on v4.2.",
+      "component": "Reporting",
+      "notes": "",
+      "timestamp": "2026-12-03T08:22:35.369095+00:00"
+    },
+    {
+      "id": "FB-0004",
+      "ticket_id": "CASE-9115",
+      "item_id": "CASE-9072",
+      "action": "duplicate",
+      "query_text": "Running NexusCore Auth & Gateway v4.3 in production. Auth token validation sporadically throws ERR_JWT_CLOCK_SKEW_401 right after rolling re",
+      "component": "Auth",
+      "notes": "",
+      "timestamp": "2026-12-03T08:48:07.371841+00:00"
+    },
+    {
+      "id": "FB-0005",
+      "ticket_id": "CASE-9104",
+      "item_id": "CASE-9088",
+      "action": "duplicate",
+      "query_text": "Since upgrading our gateway nodes to v4.2 last night, nightly batch syncs stall at 80% with timeout warning (ERR_SYNC_TIMEOUT_804), even tho",
+      "component": "Batch Sync",
+      "notes": "",
+      "timestamp": "2026-12-03T08:52:01.906512+00:00"
+    }
+  ]
 }

@@ -1,3 +1,23 @@
 {
-  "associations": []
+  "associations": [
+    {
+      "item_id": "CASE-9082",
+      "component": "Reporting",
+      "phrase": "since 2026-12-03 07:45 utc, the reporting dashboard ui looks broken and pdf charts render as blank white boxes on v4.2.",
+      "tokens": [
+        "since",
+        "2026-12-03",
+        "utc",
+        "reporting",
+        "dashboard",
+        "looks",
+        "broken",
+        "pdf",
+        "charts",
+        "render",
+        "blank",
+        "white"
+      ]
+    }
+  ]
 }

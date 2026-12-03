@@ -4,14 +4,14 @@
       "key": "Gateway|ERR_KEM_FRAME_991",
       "component": "Gateway",
       "category": "REMOTE_AGENT_NOT_WORKING",
-      "count": 2,
+      "count": 5,
       "sample_ticket": "On v4.3, whenever our quantum HSM hardware dongle rotates FIPS-203 ML-KEM post-quantum keys during live WebSocket federation, the gateway emits ERR_KEM_FRAME_99"
     },
     {
       "key": "Gateway|ERR_AGENT_TPM_777",
       "component": "Gateway",
       "category": "REMOTE_AGENT_NOT_WORKING",
-      "count": 2,
+      "count": 9,
       "sample_ticket": "Remote agent TPM enclave registration failed with ERR_AGENT_TPM_777 in LATAM on v4.3."
     }
   ]

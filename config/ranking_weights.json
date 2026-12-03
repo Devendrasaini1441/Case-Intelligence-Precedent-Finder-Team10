@@ -1,11 +1,22 @@
 {
   "weights": {
-    "semantic": 0.36,
-    "lexical": 0.21,
-    "version_alignment": 0.16,
-    "resolution_validity": 0.13,
-    "region": 0.08,
-    "recency": 0.06
+    "semantic": 0.34,
+    "lexical": 0.20,
+    "version_alignment": 0.15,
+    "resolution_validity": 0.11,
+    "quality": 0.08,
+    "region": 0.07,
+    "recency": 0.05
+  },
+  "quality_config": {
+    "prior_mean": 3.6,
+    "prior_weight_k": 4,
+    "proven_min_reused": 5,
+    "proven_min_rating": 4.3,
+    "low_rating_threshold": 3.0,
+    "reopened_penalty": 0.22,
+    "low_rating_penalty": 0.18,
+    "note": "Rating/quality NEVER overrides version mismatch or unverified status; it only re-orders among valid candidates."
   },
   "component_match_boost": 0.08,
   "rrf_k": 60,

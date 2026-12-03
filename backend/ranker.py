@@ -226,6 +226,11 @@ class RankedCandidate:
     region_match: str
     resolution_validity_label: str
     unverified_warning: str | None
+    customer_rating: float | None
+    rating_count: int
+    fix_reused_count: int
+    reopened: bool
+    quality_badge: str | None
     confidence: float
     confidence_label: str
     score_breakdown: ScoreBreakdown
@@ -246,6 +251,102 @@ class HybridRanker:
     def __init__(self, repository: KnowledgeRepository, feedback_store: FeedbackStore) -> None:
         self.repository = repository
         self.feedback_store = feedback_store
+        self._linked_ratings_by_bug, self._linked_ratings_by_pb = self._aggregate_linked_ratings()
+
+    def _aggregate_linked_ratings(
+        self,
+    ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, list[dict[str, Any]]]]:
+        by_bug: dict[str, list[dict[str, Any]]] = {}
+        by_pb: dict[str, list[dict[str, Any]]] = {}
+        for doc in self.repository.docs_by_source.get("resolved_cases", []):
+            raw = doc.raw
+            lb = raw.get("linked_bug")
+            lp = raw.get("linked_playbook")
+            if lb:
+                by_bug.setdefault(lb, []).append(raw)
+            if lp:
+                by_pb.setdefault(lp, []).append(raw)
+        return by_bug, by_pb
+
+    def _assess_resolution_quality(
+        self,
+        cand: RetrievedCandidate,
+        ver_compat: str,
+        unver_warning: str | None,
+        cfg: dict[str, Any],
+    ) -> tuple[float, float | None, int, int, bool, str | None]:
+        """
+        Compute Bayesian-smoothed CSAT quality sub-score [0, 1].
+        Hard rule: NEVER overrides version_mismatch or unverified status.
+        """
+        qcfg = cfg.get("quality_config", {})
+        prior_mean = float(qcfg.get("prior_mean", 3.6))
+        prior_k = float(qcfg.get("prior_weight_k", 4))
+        proven_reused = int(qcfg.get("proven_min_reused", 5))
+        proven_rating = float(qcfg.get("proven_min_rating", 4.3))
+        low_thresh = float(qcfg.get("low_rating_threshold", 3.0))
+
+        src = cand.doc.source_type
+        raw = cand.doc.raw
+
+        rating: float | None = None
+        rating_count = 0
+        reused = 0
+        reopened = False
+
+        if src == "resolved_cases":
+            rating = raw.get("customer_rating")
+            rating_count = int(raw.get("rating_count") or 0)
+            reused = int(raw.get("fix_reused_count") or 0)
+            reopened = bool(raw.get("reopened", False))
+        elif src in ("bugs", "playbooks"):
+            linked = (
+                self._linked_ratings_by_bug.get(cand.doc.id, [])
+                if src == "bugs"
+                else self._linked_ratings_by_pb.get(cand.doc.id, [])
+            )
+            rated_rows = [r for r in linked if r.get("customer_rating") is not None]
+            if rated_rows:
+                total_n = sum(max(1, int(r.get("rating_count") or 1)) for r in rated_rows)
+                weighted_sum = sum(
+                    float(r["customer_rating"]) * max(1, int(r.get("rating_count") or 1))
+                    for r in rated_rows
+                )
+                rating = round(weighted_sum / total_n, 2)
+                rating_count = total_n
+            reused = sum(int(r.get("fix_reused_count") or 0) for r in linked)
+            reopened = any(bool(r.get("reopened", False)) and r.get("resolution_status") == "confirmed_fix" for r in linked)
+        else:
+            # open_cases have no CSAT resolution yet; neutral prior
+            return 0.5, None, 0, 0, False, None
+
+        eff_rating = float(rating) if rating is not None else prior_mean
+        bayes = (eff_rating * rating_count + prior_mean * prior_k) / (rating_count + prior_k)
+        norm_bayes = max(0.0, min(1.0, (bayes - 1.0) / 4.0))
+        reuse_bonus = min(0.18, 0.012 * reused)
+        no_reopen_bonus = 0.08 if (not reopened and rating is not None and eff_rating >= 4.0) else 0.0
+
+        penalty = 0.0
+        if reopened:
+            penalty += float(qcfg.get("reopened_penalty", 0.22))
+        if rating is not None and rating < low_thresh:
+            penalty += float(qcfg.get("low_rating_penalty", 0.18))
+
+        quality_score = max(0.0, min(1.0, norm_bayes + reuse_bonus + no_reopen_bonus - penalty))
+
+        badge: str | None = None
+        # Hard rule: rating never promotes version-mismatched or unverified records
+        if ver_compat == "mismatch" or unver_warning is not None:
+            quality_score = min(quality_score, 0.25)
+            if rating is not None and (rating < low_thresh or reopened):
+                badge = "Low customer satisfaction, verify before use"
+        else:
+            if rating is not None and (rating < low_thresh or reopened):
+                badge = "Low customer satisfaction, verify before use"
+            elif rating is not None and rating >= proven_rating and reused >= proven_reused and not reopened:
+                badge = "Proven fix"
+
+        return round(quality_score, 4), rating, rating_count, reused, reopened, badge
 
     def _score_candidate(
         self,
@@ -268,6 +369,9 @@ class HybridRanker:
             signals.region, cand.doc.region, cfg
         )
         res_val, res_label, unver_warning = assess_resolution_validity(cand)
+        res_quality, c_rating, r_count, reused_cnt, is_reopened, q_badge = self._assess_resolution_quality(
+            cand, ver_compat, unver_warning, cfg
+        )
         recency = compute_recency_score(cand)
         fb_boost = self.feedback_store.get_validity_boost(cand.doc.id, signals.component)
 
@@ -285,7 +389,8 @@ class HybridRanker:
             + float(w["lexical"]) * cand.lexical_score
             + float(w["version_alignment"]) * ver_align
             + float(w["resolution_validity"]) * res_val
-            + float(w.get("region", 0.08)) * reg_score
+            + float(w.get("quality", 0.08)) * res_quality
+            + float(w.get("region", 0.07)) * reg_score
             + float(w["recency"]) * recency
             + comp_boost
             + fb_boost
@@ -310,6 +415,7 @@ class HybridRanker:
             lexical=round(cand.lexical_score, 4),
             version_alignment=round(ver_align, 4),
             resolution_validity=round(res_val, 4),
+            resolution_quality=round(res_quality, 4),
             region_alignment=round(reg_score, 4),
             recency=round(recency, 4),
             component_boost=round(comp_boost, 4),
@@ -333,6 +439,11 @@ class HybridRanker:
             region_match=reg_match,
             resolution_validity_label=res_label,
             unverified_warning=unver_warning,
+            customer_rating=c_rating,
+            rating_count=r_count,
+            fix_reused_count=reused_cnt,
+            reopened=is_reopened,
+            quality_badge=q_badge,
             confidence=confidence,
             confidence_label=_confidence_label(confidence),
             score_breakdown=breakdown,

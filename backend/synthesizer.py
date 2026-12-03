@@ -385,6 +385,11 @@ class GroundedSynthesizer:
                         version_warning=rc.version_warning,
                         resolution_validity_label=rc.resolution_validity_label,
                         unverified_warning=rc.unverified_warning,
+                        customer_rating=rc.customer_rating,
+                        rating_count=rc.rating_count,
+                        fix_reused_count=rc.fix_reused_count,
+                        reopened=rc.reopened,
+                        quality_badge=rc.quality_badge,
                         confidence=rc.confidence,
                         confidence_label=rc.confidence_label,  # type: ignore[arg-type]
                         why_matched=str(payload.get("why_matched") or ""),

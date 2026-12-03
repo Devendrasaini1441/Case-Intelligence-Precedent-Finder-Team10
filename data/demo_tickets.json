@@ -257,5 +257,34 @@
       ],
       "notes": "Same-region (APAC) open case CASE-9077 receives strong region boost and surfaces APAC Region Hotspots."
     }
+  },
+  {
+    "id": "DEMO-10",
+    "label": "Enhancement 3: Rating Reordering \u2014 High-CSAT Proven Fix vs Reopened Low-CSAT",
+    "scenario": "Client-Rating-Weighted Quality",
+    "edge_case": "Rating-Weighted Reordering Among Valid Fixes",
+    "ticket_id": "CASE-9150",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Auth",
+    "region": "EMEA",
+    "sub_region": "eu-west-1",
+    "ticket_text": "Enterprise Okta SAML SSO logins on v4.2 fail with ERR_SAML_AUDIENCE_403 behind our HTTPS reverse proxy.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3240"
+      ],
+      "playbooks": [
+        "PB-115"
+      ],
+      "resolved_cases": [
+        "CASE-8972",
+        "CASE-8960"
+      ],
+      "expected_alerts": [],
+      "notes": "Proven high-CSAT CASE-8972 (4.9\u2605, 22 reuses, 0 reopens) must outrank low-CSAT/reopened CASE-8960 (2.4\u2605, reopened)."
+    }
   }
 ]

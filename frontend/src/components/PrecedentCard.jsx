@@ -209,6 +209,24 @@ export default function PrecedentCard({
           {card.region_match === 'unknown' && `Region: ${card.region || 'GLOBAL'}`}
         </span>
 
+        {card.customer_rating != null && (
+          <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+            Resolved {card.fix_reused_count || 0}× · avg ⭐{card.customer_rating.toFixed(1)}
+          </span>
+        )}
+
+        {card.quality_badge && (
+          <span
+            className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+              card.quality_badge === 'Proven fix'
+                ? 'border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                : 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200'
+            }`}
+          >
+            {card.quality_badge}
+          </span>
+        )}
+
         {card.metadata?.linked_bug && (
           <button
             type="button"
@@ -351,6 +369,7 @@ export default function PrecedentCard({
           <ScoreBar label="Lexical / Error" value={sb.lexical} />
           <ScoreBar label="Version Fit" value={sb.version_alignment} />
           <ScoreBar label="Validity" value={sb.resolution_validity} />
+          <ScoreBar label="Quality / CSAT" value={sb.resolution_quality || 0} />
           <ScoreBar label="Region Match" value={sb.region_alignment || 0} />
           {card.source_type === 'open_cases' && <ScoreBar label="Recency" value={sb.recency} />}
           {sb.component_boost > 0 && <ScoreBar label="Component Boost" value={sb.component_boost} />}

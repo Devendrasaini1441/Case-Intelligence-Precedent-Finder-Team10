@@ -128,6 +128,14 @@ def evaluate_ticket(orch: TriageOrchestrator, ticket: dict[str, Any]) -> dict[st
         else:
             notes.append(f"Generated {len(res.signals.missing_info)} missing-info prompts")
 
+    if ticket["id"] == "DEMO-10":
+        rc_ids = pred_map["resolved_cases"]
+        if len(rc_ids) < 2 or rc_ids.index("CASE-8972") > rc_ids.index("CASE-8960"):
+            passed = False
+            notes.append(f"Expected high-CSAT CASE-8972 to outrank low-CSAT CASE-8960, got {rc_ids}")
+        else:
+            notes.append("Proven high-CSAT CASE-8972 outranked low-CSAT/reopened CASE-8960")
+
     # Verify grounding validator passed on all surfaced cards
     all_cards = [
         *res.results.active_cases,

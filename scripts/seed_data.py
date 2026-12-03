@@ -2181,6 +2181,31 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "notes": "Same-region (APAC) open case CASE-9077 receives strong region boost and surfaces APAC Region Hotspots.",
             },
         },
+        {
+            "id": "DEMO-10",
+            "label": "Enhancement 3: Rating Reordering — High-CSAT Proven Fix vs Reopened Low-CSAT",
+            "scenario": "Client-Rating-Weighted Quality",
+            "edge_case": "Rating-Weighted Reordering Among Valid Fixes",
+            "ticket_id": "CASE-9150",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Auth",
+            "region": "EMEA",
+            "sub_region": "eu-west-1",
+            "ticket_text": (
+                "Enterprise Okta SAML SSO logins on v4.2 fail with ERR_SAML_AUDIENCE_403 behind "
+                "our HTTPS reverse proxy."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-3240"],
+                "playbooks": ["PB-115"],
+                "resolved_cases": ["CASE-8972", "CASE-8960"],
+                "expected_alerts": [],
+                "notes": "Proven high-CSAT CASE-8972 (4.9★, 22 reuses, 0 reopens) must outrank low-CSAT/reopened CASE-8960 (2.4★, reopened).",
+            },
+        },
     ]
 
 
@@ -2232,9 +2257,63 @@ REGION_OVERRIDES: dict[str, tuple[str, str]] = {
     "DEMO-07": ("NA", "us-east-1"),
     "DEMO-08": ("APAC", "ap-south-1"),
     "DEMO-09": ("APAC", "ap-southeast-3"),
+    "DEMO-10": ("EMEA", "eu-west-1"),
 }
 
 DEFAULT_REGION_CYCLE = ["NA", "EMEA", "APAC", "LATAM"]
+
+RATING_OVERRIDES: dict[str, dict[str, Any]] = {
+    "CASE-8842": {"customer_rating": 4.8, "rating_count": 12, "rated": True, "reopened": False, "time_to_resolution_hours": 5.5, "fix_reused_count": 18},
+    "CASE-8859": {"customer_rating": 4.5, "rating_count": 6, "rated": True, "reopened": False, "time_to_resolution_hours": 3.8, "fix_reused_count": 9},
+    "CASE-8719": {"customer_rating": None, "rating_count": 0, "rated": False, "reopened": False, "time_to_resolution_hours": 336.0, "fix_reused_count": 0},
+    "CASE-8790": {"customer_rating": 2.2, "rating_count": 2, "rated": True, "reopened": True, "time_to_resolution_hours": 52.0, "fix_reused_count": 0},
+    "CASE-7410": {"customer_rating": 4.4, "rating_count": 7, "rated": True, "reopened": False, "time_to_resolution_hours": 25.0, "fix_reused_count": 6},
+    "CASE-8910": {"customer_rating": 4.9, "rating_count": 11, "rated": True, "reopened": False, "time_to_resolution_hours": 5.5, "fix_reused_count": 14},
+    "CASE-8755": {"customer_rating": 2.5, "rating_count": 3, "rated": True, "reopened": True, "time_to_resolution_hours": 23.0, "fix_reused_count": 1},
+    "CASE-8601": {"customer_rating": None, "rating_count": 0, "rated": False, "reopened": False, "time_to_resolution_hours": 336.0, "fix_reused_count": 0},
+    "CASE-8614": {"customer_rating": 2.0, "rating_count": 1, "rated": True, "reopened": True, "time_to_resolution_hours": 46.0, "fix_reused_count": 0},
+    # Enhancement 3 explicit reordering pair: CASE-8972 (high CSAT, Proven) vs CASE-8960 (low CSAT, reopened)
+    "CASE-8972": {"customer_rating": 4.9, "rating_count": 14, "rated": True, "reopened": False, "time_to_resolution_hours": 1.8, "fix_reused_count": 22},
+    "CASE-8960": {"customer_rating": 2.4, "rating_count": 5, "rated": True, "reopened": True, "time_to_resolution_hours": 28.0, "fix_reused_count": 1},
+}
+
+
+def apply_rating_metadata(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Populate CSAT rating, reopen flag, TTR, and reuse counts on resolved_cases."""
+    for i, rec in enumerate(records):
+        rid = rec.get("id", "")
+        if rid in RATING_OVERRIDES:
+            rec.update(RATING_OVERRIDES[rid])
+            continue
+        rs = rec.get("resolution_status", "confirmed_fix")
+        if rs == "confirmed_fix":
+            rec.update({
+                "customer_rating": round(4.2 + (i % 7) * 0.1, 1),
+                "rating_count": 3 + (i % 8),
+                "rated": True,
+                "reopened": False,
+                "time_to_resolution_hours": round(3.0 + (i % 6) * 1.5, 1),
+                "fix_reused_count": 4 + (i % 9),
+            })
+        elif rs == "unverified_workaround":
+            rec.update({
+                "customer_rating": 3.1,
+                "rating_count": 2,
+                "rated": True,
+                "reopened": True,
+                "time_to_resolution_hours": 24.0,
+                "fix_reused_count": 1,
+            })
+        else:
+            rec.update({
+                "customer_rating": None,
+                "rating_count": 0,
+                "rated": False,
+                "reopened": False,
+                "time_to_resolution_hours": 120.0,
+                "fix_reused_count": 0,
+            })
+    return records
 
 
 def apply_region_metadata(filename: str, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -2269,6 +2348,8 @@ def seed_all() -> dict[str, int]:
     counts: dict[str, int] = {}
     for filename, payload in datasets.items():
         enriched = apply_region_metadata(filename, payload)
+        if filename == "resolved_cases.json":
+            enriched = apply_rating_metadata(enriched)
         path = DATA_DIR / filename
         path.write_text(json.dumps(enriched, indent=2), encoding="utf-8")
         counts[filename] = len(enriched)

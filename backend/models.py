@@ -62,6 +62,7 @@ class ScoreBreakdown(BaseModel):
     lexical: float
     version_alignment: float
     resolution_validity: float
+    resolution_quality: float = 0.0
     region_alignment: float = 0.0
     recency: float
     component_boost: float = 0.0
@@ -85,6 +86,11 @@ class PrecedentCard(BaseModel):
     version_warning: str | None = None
     resolution_validity_label: str
     unverified_warning: str | None = None
+    customer_rating: float | None = None
+    rating_count: int = 0
+    fix_reused_count: int = 0
+    reopened: bool = False
+    quality_badge: str | None = None
     confidence: float
     confidence_label: Literal["High", "Medium", "Low"]
     why_matched: str

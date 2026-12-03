@@ -62,7 +62,12 @@ export default function IntakePanel({
         rows={5}
         value={ticketText}
         onChange={(e) => setTicketText(e.target.value)}
-        placeholder="Paste customer ticket text, symptoms, error codes, or recent upgrade notes..."
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ticketText.trim() && !loading) {
+            onAnalyze()
+          }
+        }}
+        placeholder="Paste customer ticket text, symptoms, error codes, or recent upgrade notes... (Ctrl+Enter to analyze)"
         className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs leading-relaxed text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500"
       />
 

@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from backend.enrichment import append_audit_event
 from backend.models import (
     DraftReplyRequest,
     ExtractSignalsRequest,
@@ -106,6 +107,12 @@ async def triage(req: TriageRequest) -> TriageResponse:
 @app.post("/api/feedback")
 def submit_feedback(req: FeedbackRequest) -> dict[str, Any]:
     event = orchestrator.feedback_store.record(req)
+    append_audit_event({
+        "type": "tsr_feedback",
+        "ticket_id": req.ticket_id,
+        "item_id": req.item_id,
+        "action": req.action,
+    })
     if req.action == "confirmed_fix" and req.query_text:
         orchestrator.query_expander.learned_store.record_association(
             req.query_text, req.item_id, req.component

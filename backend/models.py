@@ -116,6 +116,7 @@ class PrecedentCard(BaseModel):
     key_differences_to_watch: list[str] = Field(default_factory=list)
     next_steps: list[str] = Field(default_factory=list)
     citations: list[Citation] = Field(default_factory=list)
+    safety_flags: list[str] = Field(default_factory=list)
     grounding_verified: bool = True
     grounding_warnings: list[str] = Field(default_factory=list)
     score_breakdown: ScoreBreakdown
@@ -161,6 +162,13 @@ class TriageResponse(BaseModel):
     query_expansion_debug: list[dict[str, Any]] = Field(default_factory=list)
     enrichment: dict[str, Any] = Field(default_factory=dict)
     log_correlation: dict[str, Any] = Field(default_factory=dict)
+    triage_summary: dict[str, str] = Field(default_factory=dict)
+    escalation_draft: dict[str, Any] | None = None
+    info_gap_checklist: list[dict[str, str]] = Field(default_factory=list)
+    timeline_utc: list[dict[str, str]] = Field(default_factory=list)
+    cluster_groups: list[dict[str, Any]] = Field(default_factory=list)
+    confidence_explanation: dict[str, Any] = Field(default_factory=dict)
+    recurring_gap_alert: dict[str, Any] | None = None
     timings: TriageTimings
     llm_mode: str
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 
 from backend.config import get_ranking_config
-from backend.enrichment import EnrichmentService, mask_sensitive_fields
+from backend.enrichment import EnrichmentService, append_audit_event, mask_sensitive_fields
 from backend.feedback_store import FeedbackStore
 from backend.ingestion import KnowledgeRepository
 from backend.llm_client import LLMClient
@@ -18,6 +18,15 @@ from backend.models import (
     TriageResponse,
     TriageResults,
     TriageTimings,
+)
+from backend.productivity import (
+    build_cluster_groups,
+    build_confidence_factors,
+    build_escalation_draft,
+    build_info_gap_checklist,
+    build_triage_summary,
+    build_utc_timeline,
+    track_unmatched_gap,
 )
 from backend.query_expander import QueryExpander
 from backend.ranker import HybridRanker
@@ -59,6 +68,8 @@ class TriageOrchestrator:
         expansion_debug: list[dict] | None = None,
         enrichment_data: dict | None = None,
         log_correlation: dict | None = None,
+        ticket_text: str = "",
+        track_gaps: bool = False,
     ) -> TriageResponse:
         t3 = time.perf_counter()
         cards_by_source = self.synthesizer.synthesize_cards(ranked_by_source, signals)
@@ -69,15 +80,55 @@ class TriageOrchestrator:
         cfg = get_ranking_config()
         saved_mins = int(cfg.get("triage_time_saved_assumption_minutes", 18))
 
+        triage_results = TriageResults(
+            active_cases=cards_by_source["open_cases"],
+            bugs=cards_by_source["bugs"],
+            playbooks=cards_by_source["playbooks"],
+            resolved_cases=cards_by_source["resolved_cases"],
+        )
+        log_corr = log_correlation or {}
+        enr = enrichment_data or {}
+
+        triage_summary = build_triage_summary(
+            signals, triage_results, alerts, overall_confidence, is_novel_issue
+        )
+        esc_draft = build_escalation_draft(
+            ticket_id, signals, triage_results, alerts, log_corr, enr
+        )
+        info_gaps = build_info_gap_checklist(signals, log_corr)
+        timeline = build_utc_timeline(signals, triage_results, log_corr)
+        clusters = build_cluster_groups(triage_results)
+        conf_exp = build_confidence_factors(
+            triage_results, log_corr, overall_confidence, is_novel_issue
+        )
+        recurring_gap = (
+            track_unmatched_gap(is_novel_issue, signals, ticket_text)
+            if track_gaps
+            else None
+        )
+
+        # Enhancement 6.12: Audit trail of shown precedents
+        append_audit_event({
+            "type": "triage_completed",
+            "ticket_id": ticket_id or "ADHOC",
+            "category": signals.primary_category,
+            "is_novel_issue": is_novel_issue,
+            "overall_confidence": overall_confidence,
+            "shown_ids": [
+                c.id
+                for c in (
+                    *triage_results.active_cases[:2],
+                    *triage_results.bugs[:2],
+                    *triage_results.playbooks[:2],
+                    *triage_results.resolved_cases[:2],
+                )
+            ],
+        })
+
         return TriageResponse(
             ticket_id=ticket_id,
             signals=signals,
-            results=TriageResults(
-                active_cases=cards_by_source["open_cases"],
-                bugs=cards_by_source["bugs"],
-                playbooks=cards_by_source["playbooks"],
-                resolved_cases=cards_by_source["resolved_cases"],
-            ),
+            results=triage_results,
             alerts=alerts,
             overall_confidence=overall_confidence,
             overall_confidence_label=conf_label,  # type: ignore[arg-type]
@@ -87,8 +138,15 @@ class TriageOrchestrator:
             est_triage_time_saved_minutes=saved_mins,
             region_hotspots=self.ranker.compute_region_hotspots(signals.region),
             query_expansion_debug=expansion_debug or [],
-            enrichment=enrichment_data or {},
-            log_correlation=log_correlation or {},
+            enrichment=enr,
+            log_correlation=log_corr,
+            triage_summary=triage_summary,
+            escalation_draft=esc_draft,
+            info_gap_checklist=info_gaps,
+            timeline_utc=timeline,
+            cluster_groups=clusters,
+            confidence_explanation=conf_exp,
+            recurring_gap_alert=recurring_gap,
             timings=TriageTimings(
                 signal_extraction_ms=round(t_extract, 2),
                 retrieval_ms=round(t_retrieve, 2),
@@ -247,6 +305,8 @@ class TriageOrchestrator:
             expansion_debug=debug_trace,
             enrichment_data=enrichment_data,
             log_correlation=log_correlation,
+            ticket_text=ticket,
+            track_gaps=True,
         )
 
     def run_triage_sync(
@@ -318,4 +378,6 @@ class TriageOrchestrator:
             expansion_debug=debug_trace,
             enrichment_data=enrichment_data,
             log_correlation=log_correlation,
+            ticket_text=ticket,
+            track_gaps=True,
         )

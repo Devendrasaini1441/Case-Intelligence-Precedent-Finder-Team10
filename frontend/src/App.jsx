@@ -17,6 +17,7 @@ import IntakePanel from './components/IntakePanel.jsx'
 import CaseContextPanel from './components/CaseContextPanel.jsx'
 import SignalChips from './components/SignalChips.jsx'
 import AlertBanners from './components/AlertBanners.jsx'
+import TriageSummaryBar from './components/TriageSummaryBar.jsx'
 import LogEvidenceCard from './components/LogEvidenceCard.jsx'
 import PrecedentCard from './components/PrecedentCard.jsx'
 import RecordDrawer from './components/RecordDrawer.jsx'
@@ -53,6 +54,8 @@ export default function App() {
   const [drawerRecord, setDrawerRecord] = useState(null)
   const [draftReply, setDraftReply] = useState(null)
   const [showHowMatched, setShowHowMatched] = useState(false)
+  const [expandedSections, setExpandedSections] = useState({})
+  const [sessionStats, setSessionStats] = useState({ count: 0, minutesSaved: 0 })
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode)
@@ -153,6 +156,11 @@ export default function App() {
       setTriageResult(data)
       setSignals(data.signals)
       setActiveTab('all')
+      setExpandedSections({})
+      setSessionStats((prev) => ({
+        count: prev.count + 1,
+        minutesSaved: prev.minutesSaved + (data.est_triage_time_saved_minutes || 18),
+      }))
     } catch (err) {
       setErrorMsg(`Triage request failed: ${err.message}`)
     } finally {
@@ -263,34 +271,51 @@ export default function App() {
     { id: 'resolved_cases', label: 'Past Resolved Cases', count: counts.resolved, Icon: History },
   ]
 
-  const renderSection = (title, Icon, items, emptyText, defaultStepsExpanded = false) => (
-    <section className="space-y-2.5">
-      <div className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          {title} ({items.length})
-        </h3>
-      </div>
-      {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-white/60 p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
-          {emptyText}
+  const renderSection = (title, Icon, items, emptyText, defaultStepsExpanded = false) => {
+    const isExpanded = !!expandedSections[title]
+    const visibleItems = isExpanded ? items : items.slice(0, 2)
+    const hiddenCount = Math.max(0, items.length - visibleItems.length)
+
+    return (
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Icon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              {title} ({items.length})
+            </h3>
+          </div>
+          {items.length > 2 && (
+            <button
+              type="button"
+              onClick={() => setExpandedSections((p) => ({ ...p, [title]: !isExpanded }))}
+              className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              {isExpanded ? 'Show top 2' : `Show ${hiddenCount} more`}
+            </button>
+          )}
         </div>
-      ) : (
-        <div className="space-y-3">
-          {items.map((card, idx) => (
-            <PrecedentCard
-              key={card.id}
-              card={card}
-              onFeedback={handleFeedback}
-              onInspectCitation={handleInspectCitation}
-              feedbackState={feedbackState}
-              defaultStepsExpanded={defaultStepsExpanded && idx === 0}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  )
+        {items.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 bg-white/60 p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+            {emptyText}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {visibleItems.map((card, idx) => (
+              <PrecedentCard
+                key={card.id}
+                card={card}
+                onFeedback={handleFeedback}
+                onInspectCitation={handleInspectCitation}
+                feedbackState={feedbackState}
+                defaultStepsExpanded={defaultStepsExpanded && idx === 0}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
@@ -422,6 +447,11 @@ export default function App() {
 
           {!loading && triageResult && (
             <>
+              <TriageSummaryBar
+                triageResult={triageResult}
+                onJoinCluster={handleLinkDuplicate}
+              />
+
               <AlertBanners
                 alerts={triageResult.alerts}
                 onLinkDuplicate={handleLinkDuplicate}
@@ -610,7 +640,7 @@ export default function App() {
                   )}
               </div>
 
-              <MetricsFooter triageResult={triageResult} />
+              <MetricsFooter triageResult={triageResult} sessionStats={sessionStats} />
             </>
           )}
         </section>

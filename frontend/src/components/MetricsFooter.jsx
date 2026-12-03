@@ -1,7 +1,7 @@
 import React from 'react'
 import { Clock, Database, Layers, Zap } from 'lucide-react'
 
-export default function MetricsFooter({ triageResult }) {
+export default function MetricsFooter({ triageResult, sessionStats }) {
   if (!triageResult) return null
 
   const secs = (triageResult.timings.total_ms / 1000).toFixed(2)
@@ -29,6 +29,11 @@ export default function MetricsFooter({ triageResult }) {
           </strong>{' '}
           <span className="text-[11px] opacity-75">(vs. manual 4-tool search)</span>
         </span>
+        {sessionStats && sessionStats.count > 0 && (
+          <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            Session: {sessionStats.count} triage(s) · ~{sessionStats.minutesSaved} min saved
+          </span>
+        )}
       </div>
       <div className="font-mono text-[11px] text-slate-400">
         Extract {triageResult.timings.signal_extraction_ms.toFixed(0)}ms · Retrieve{' '}

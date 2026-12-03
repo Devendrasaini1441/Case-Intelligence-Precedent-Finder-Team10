@@ -20,6 +20,7 @@ from backend.models import (
     PrecedentCard,
     SourceType,
 )
+from backend.productivity import assess_safety_and_freshness
 from backend.ranker import RankedCandidate
 
 # Matches CLI commands, config keys (a.b.c=val), or Unix file paths
@@ -373,6 +374,14 @@ class GroundedSynthesizer:
                         "closed_at": raw.get("closed_at"),
                     })
 
+                safety = assess_safety_and_freshness(
+                    doc.id,
+                    raw.get("created_at"),
+                    rc.version_compatibility,
+                    steps,
+                    doc.status,
+                )
+
                 cards_by_source[src].append(
                     PrecedentCard(
                         id=doc.id,
@@ -403,6 +412,7 @@ class GroundedSynthesizer:
                         ],
                         next_steps=steps,
                         citations=citations,
+                        safety_flags=safety,
                         grounding_verified=verified,
                         grounding_warnings=g_warnings,
                         score_breakdown=rc.score_breakdown,

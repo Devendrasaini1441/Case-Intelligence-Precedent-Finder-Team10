@@ -253,6 +253,19 @@ export default function PrecedentCard({
         </div>
       )}
 
+      {card.safety_flags && card.safety_flags.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {card.safety_flags.map((flag, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+            >
+              ⚠ {flag}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Why Matched */}
       <div className="mt-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">

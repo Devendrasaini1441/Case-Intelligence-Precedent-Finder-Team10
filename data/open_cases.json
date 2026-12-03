@@ -15,7 +15,9 @@
     "severity": "Sev-2",
     "linked_bug": "BUG-3312",
     "customer_description": "Upgraded gateway and batch worker nodes to v4.2 overnight. Every nightly batch sync reaches 80% and stalls until timing out with ERR_SYNC_TIMEOUT_804. Host CPU is at 22% and memory at 38%.",
-    "notes": "Reproduced connection pool wait queue buildup at commit barrier. Engineering linked BUG-3312 (fix_in_progress); testing PB-109 workaround with customer."
+    "notes": "Reproduced connection pool wait queue buildup at commit barrier. Engineering linked BUG-3312 (fix_in_progress); testing PB-109 workaround with customer.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9093",
@@ -33,7 +35,9 @@
     "severity": "Sev-2",
     "linked_bug": "BUG-3312",
     "customer_description": "Since upgrading gateway cluster to v4.2 this morning, batch sync jobs consistently stall around 80% and throw timeout warnings even though server CPU and RAM look completely normal.",
-    "notes": "Likely duplicate of CASE-9088 / BUG-3312. Preparing PB-109 config check."
+    "notes": "Likely duplicate of CASE-9088 / BUG-3312. Preparing PB-109 config check.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9097",
@@ -51,7 +55,9 @@
     "severity": "Sev-2",
     "linked_bug": null,
     "customer_description": "After enabling HTTP/3 ingress on Gateway v4.2, iOS SDK clients intermittently hit ERR_TLS_ALPN_RESET during TLS handshake negotiation.",
-    "notes": "Collecting packet captures via PB-126; no bug filed yet."
+    "notes": "Collecting packet captures via PB-126; no bug filed yet.",
+    "region": "APAC",
+    "sub_region": "ap-south-1"
   },
   {
     "id": "CASE-9012",
@@ -70,7 +76,9 @@
     "severity": "Sev-3",
     "linked_bug": "BUG-3219",
     "customer_description": "Scheduled Monday 8am report digest arrived twice with identical PDF attachments.",
-    "notes": "Applied PB-110 lock_ttl_seconds=300; monitoring next scheduled run."
+    "notes": "Applied PB-110 lock_ttl_seconds=300; monitoring next scheduled run.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9034",
@@ -89,7 +97,9 @@
     "severity": "Sev-2",
     "linked_bug": "BUG-3295",
     "customer_description": "CDC sync to Snowflake stops whenever a payload includes raw \\u0000 byte in JSONB.",
-    "notes": "Testing PB-114 strip_nul_bytes transform."
+    "notes": "Testing PB-114 strip_nul_bytes transform.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9045",
@@ -108,7 +118,9 @@
     "severity": "Sev-2",
     "linked_bug": "BUG-3319",
     "customer_description": "Opening two dashboard tabs simultaneously revokes the OAuth refresh token family.",
-    "notes": "Linked BUG-3319; customer evaluating PB-117 grace window."
+    "notes": "Linked BUG-3319; customer evaluating PB-117 grace window.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9061",
@@ -127,7 +139,9 @@
     "severity": "Sev-3",
     "linked_bug": "BUG-3331",
     "customer_description": "RBAC role updates in US-East do not reach EU-West auth nodes immediately.",
-    "notes": "Payload >64KB; matches BUG-3331."
+    "notes": "Payload >64KB; matches BUG-3331.",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-8991",
@@ -146,7 +160,9 @@
     "severity": "Sev-2",
     "linked_bug": "BUG-3089",
     "customer_description": "Customers see 2-second 502 spikes right at :00, :15, :30, :45 past the hour.",
-    "notes": "Matches CRL blocking refresh in BUG-3089."
+    "notes": "Matches CRL blocking refresh in BUG-3089.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9065",
@@ -164,7 +180,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Prometheus scrape fails after 10s when tenant count exceeds 10k dynamic routes.",
-    "notes": "Requested high-cardinality histogram flag details."
+    "notes": "Requested high-cardinality histogram flag details.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9068",
@@ -182,7 +200,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Webhook delivery returns x509 unknown authority after custom root CA rotation.",
-    "notes": "Checking truststore mount path."
+    "notes": "Checking truststore mount path.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9070",
@@ -201,7 +221,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Full table initial load fails 4 hours in with Oracle ORA-01555.",
-    "notes": "Advising chunked range partitioning."
+    "notes": "Advising chunked range partitioning.",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-9072",
@@ -219,7 +241,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Hardware passkey dialog never appears in desktop Electron client.",
-    "notes": "Investigating origin RP ID mismatch."
+    "notes": "Investigating origin RP ID mismatch.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9074",
@@ -237,7 +261,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Opening executive overview triggers 28 concurrent BigQuery jobs at once.",
-    "notes": "Checking tile cache TTL."
+    "notes": "Checking tile cache TTL.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9075",
@@ -255,7 +281,9 @@
     "severity": "Sev-2",
     "linked_bug": null,
     "customer_description": "Server-Sent Events buffer until flush when Content-Encoding br is negotiated.",
-    "notes": "Reproducing with text/event-stream exclusion rule."
+    "notes": "Reproducing with text/event-stream exclusion rule.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9077",
@@ -273,7 +301,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "STS AssumeRole returns InvalidClientTokenId in ap-southeast-3.",
-    "notes": "Checking regional STS endpoint override."
+    "notes": "Checking regional STS endpoint override.",
+    "region": "APAC",
+    "sub_region": "ap-southeast-3"
   },
   {
     "id": "CASE-9079",
@@ -291,7 +321,9 @@
     "severity": "Sev-4",
     "linked_bug": null,
     "customer_description": "Service account hits 429 unpredictably even below 100 req/min.",
-    "notes": "Checking Redis cluster slot pinning."
+    "notes": "Checking Redis cluster slot pinning.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9080",
@@ -309,7 +341,9 @@
     "severity": "Sev-2",
     "linked_bug": null,
     "customer_description": "Chromium PDF subprocess exceeds 2GB cgroup limit on multi-table appendix.",
-    "notes": "Collected PB-121 heap snapshot."
+    "notes": "Collected PB-121 heap snapshot.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9081",
@@ -327,7 +361,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Active probe uses AAAA record while backend listens only on 0.0.0.0.",
-    "notes": "Advising prefer_ipv4 probe setting."
+    "notes": "Advising prefer_ipv4 probe setting.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9082",
@@ -346,7 +382,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "ssh-rsa host key algorithm rejected by partner SFTP server.",
-    "notes": "Confirming ed25519 key compatibility."
+    "notes": "Confirming ed25519 key compatibility.",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-9083",
@@ -364,7 +402,9 @@
     "severity": "Sev-2",
     "linked_bug": null,
     "customer_description": "Setting user active=false via SCIM disables UI login but PAT tokens remain valid.",
-    "notes": "Escalating PAT revocation hook review."
+    "notes": "Escalating PAT revocation hook review.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9084",
@@ -383,7 +423,9 @@
     "severity": "Sev-4",
     "linked_bug": null,
     "customer_description": "Daily rollup bucket shifts from 00:00 UTC to 01:00 UTC for Sao Paulo tenant.",
-    "notes": "Checking tzdata version in container."
+    "notes": "Checking tzdata version in container.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9085",
@@ -402,7 +444,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Rule CRS-942100 returns HTTP 403 on __schema query in dev portal.",
-    "notes": "Reviewing WAF rule exclusion."
+    "notes": "Reviewing WAF rule exclusion.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-9086",
@@ -420,7 +464,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "High-precision crypto ledger column throws ArithmeticException during MERGE.",
-    "notes": "Checking decimal precision coercion setting."
+    "notes": "Checking decimal precision coercion setting.",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-9087",
@@ -438,7 +484,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Negotiate header ignored when keytab principal uses uppercase realm.",
-    "notes": "Checking krb5.conf rdns setting."
+    "notes": "Checking krb5.conf rdns setting.",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-9089",
@@ -456,7 +504,9 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Scheduled Parquet archive fails writing encrypted object to customer KMS CMK.",
-    "notes": "Waiting on customer IAM KMS key policy screenshot."
+    "notes": "Waiting on customer IAM KMS key policy screenshot.",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-9091",
@@ -475,6 +525,8 @@
     "severity": "Sev-3",
     "linked_bug": null,
     "customer_description": "Browser blocks 401 response body because Access-Control-Allow-Origin is omitted on auth failure.",
-    "notes": "Checking error-response header injection middleware."
+    "notes": "Checking error-response header injection middleware.",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   }
 ]

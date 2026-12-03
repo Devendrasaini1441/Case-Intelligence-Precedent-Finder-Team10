@@ -20,7 +20,9 @@
     "linked_bug": "BUG-2401",
     "linked_playbook": "PB-104",
     "created_at": "2026-09-16T08:30:00Z",
-    "closed_at": "2026-09-16T14:10:00Z"
+    "closed_at": "2026-09-16T14:10:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8859",
@@ -42,7 +44,9 @@
     "linked_bug": "BUG-2401",
     "linked_playbook": "PB-104",
     "created_at": "2026-09-20T10:00:00Z",
-    "closed_at": "2026-09-20T13:45:00Z"
+    "closed_at": "2026-09-20T13:45:00Z",
+    "region": "NA",
+    "sub_region": "us-west-2"
   },
   {
     "id": "CASE-8719",
@@ -61,7 +65,9 @@
     "linked_bug": null,
     "linked_playbook": null,
     "created_at": "2026-09-02T09:10:00Z",
-    "closed_at": "2026-09-16T09:10:00Z"
+    "closed_at": "2026-09-16T09:10:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-8790",
@@ -80,7 +86,9 @@
     "linked_bug": null,
     "linked_playbook": null,
     "created_at": "2026-09-10T11:20:00Z",
-    "closed_at": "2026-09-12T16:00:00Z"
+    "closed_at": "2026-09-12T16:00:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-central-1"
   },
   {
     "id": "CASE-7410",
@@ -103,7 +111,9 @@
     "linked_bug": "BUG-1902",
     "linked_playbook": "PB-072",
     "created_at": "2025-11-03T10:15:00Z",
-    "closed_at": "2025-11-04T12:00:00Z"
+    "closed_at": "2025-11-04T12:00:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-7455",
@@ -124,7 +134,9 @@
     "linked_bug": "BUG-1902",
     "linked_playbook": "PB-072",
     "created_at": "2025-12-08T14:00:00Z",
-    "closed_at": "2025-12-08T17:30:00Z"
+    "closed_at": "2025-12-08T17:30:00Z",
+    "region": "NA",
+    "sub_region": "us-west-2"
   },
   {
     "id": "CASE-8910",
@@ -146,7 +158,9 @@
     "linked_bug": "BUG-3105",
     "linked_playbook": "PB-112",
     "created_at": "2026-08-21T09:30:00Z",
-    "closed_at": "2026-08-21T15:00:00Z"
+    "closed_at": "2026-08-21T15:00:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8755",
@@ -167,7 +181,9 @@
     "linked_bug": "BUG-3105",
     "linked_playbook": null,
     "created_at": "2026-08-15T11:00:00Z",
-    "closed_at": "2026-08-16T10:00:00Z"
+    "closed_at": "2026-08-16T10:00:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-8601",
@@ -188,7 +204,9 @@
     "linked_bug": null,
     "linked_playbook": null,
     "created_at": "2026-08-02T08:00:00Z",
-    "closed_at": "2026-08-16T08:00:00Z"
+    "closed_at": "2026-08-16T08:00:00Z",
+    "region": "APAC",
+    "sub_region": "ap-south-1"
   },
   {
     "id": "CASE-8614",
@@ -209,7 +227,9 @@
     "linked_bug": null,
     "linked_playbook": null,
     "created_at": "2026-08-04T13:15:00Z",
-    "closed_at": "2026-08-06T12:00:00Z"
+    "closed_at": "2026-08-06T12:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-8960",
@@ -231,7 +251,9 @@
     "linked_bug": "BUG-3240",
     "linked_playbook": "PB-115",
     "created_at": "2026-10-10T09:40:00Z",
-    "closed_at": "2026-10-10T12:30:00Z"
+    "closed_at": "2026-10-10T12:30:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-8972",
@@ -252,7 +274,9 @@
     "linked_bug": "BUG-3240",
     "linked_playbook": "PB-115",
     "created_at": "2026-10-14T15:00:00Z",
-    "closed_at": "2026-10-14T16:45:00Z"
+    "closed_at": "2026-10-14T16:45:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-central-1"
   },
   {
     "id": "CASE-8402",
@@ -274,7 +298,9 @@
     "linked_bug": "BUG-3011",
     "linked_playbook": "PB-101",
     "created_at": "2026-06-13T10:00:00Z",
-    "closed_at": "2026-06-13T14:00:00Z"
+    "closed_at": "2026-06-13T14:00:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8425",
@@ -296,7 +322,9 @@
     "linked_bug": "BUG-3044",
     "linked_playbook": "PB-102",
     "created_at": "2026-06-26T09:00:00Z",
-    "closed_at": "2026-06-26T15:20:00Z"
+    "closed_at": "2026-06-26T15:20:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-8511",
@@ -317,7 +345,9 @@
     "linked_bug": "BUG-3120",
     "linked_playbook": "PB-105",
     "created_at": "2026-07-20T11:00:00Z",
-    "closed_at": "2026-07-20T16:00:00Z"
+    "closed_at": "2026-07-20T16:00:00Z",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-8880",
@@ -338,7 +368,9 @@
     "linked_bug": "BUG-3155",
     "linked_playbook": "PB-106",
     "created_at": "2026-09-30T10:15:00Z",
-    "closed_at": "2026-09-30T13:10:00Z"
+    "closed_at": "2026-09-30T13:10:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-8640",
@@ -360,7 +392,9 @@
     "linked_bug": "BUG-3188",
     "linked_playbook": "PB-107",
     "created_at": "2026-08-31T08:45:00Z",
-    "closed_at": "2026-08-31T12:30:00Z"
+    "closed_at": "2026-08-31T12:30:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8550",
@@ -383,7 +417,9 @@
     "linked_bug": "BUG-3204",
     "linked_playbook": "PB-108",
     "created_at": "2026-08-02T14:00:00Z",
-    "closed_at": "2026-08-02T18:10:00Z"
+    "closed_at": "2026-08-02T18:10:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-7910",
@@ -403,7 +439,9 @@
     "linked_bug": "BUG-3251",
     "linked_playbook": null,
     "created_at": "2026-03-05T10:00:00Z",
-    "closed_at": "2026-03-06T11:00:00Z"
+    "closed_at": "2026-03-06T11:00:00Z",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-8922",
@@ -423,7 +461,9 @@
     "linked_bug": "BUG-3270",
     "linked_playbook": "PB-111",
     "created_at": "2026-10-13T11:30:00Z",
-    "closed_at": "2026-10-13T15:00:00Z"
+    "closed_at": "2026-10-13T15:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-8812",
@@ -446,7 +486,9 @@
     "linked_bug": "BUG-3282",
     "linked_playbook": "PB-113",
     "created_at": "2026-09-11T09:00:00Z",
-    "closed_at": "2026-09-11T16:00:00Z"
+    "closed_at": "2026-09-11T16:00:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8320",
@@ -466,7 +508,9 @@
     "linked_bug": "BUG-3301",
     "linked_playbook": null,
     "created_at": "2026-05-16T10:00:00Z",
-    "closed_at": "2026-05-17T14:00:00Z"
+    "closed_at": "2026-05-17T14:00:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-8985",
@@ -487,7 +531,9 @@
     "linked_bug": "BUG-3308",
     "linked_playbook": "PB-116",
     "created_at": "2026-11-05T13:00:00Z",
-    "closed_at": "2026-11-05T17:15:00Z"
+    "closed_at": "2026-11-05T17:15:00Z",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-8690",
@@ -509,7 +555,9 @@
     "linked_bug": "BUG-3325",
     "linked_playbook": "PB-119",
     "created_at": "2026-09-01T11:30:00Z",
-    "closed_at": "2026-09-01T15:00:00Z"
+    "closed_at": "2026-09-01T15:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "CASE-8290",
@@ -531,7 +579,9 @@
     "linked_bug": "BUG-3340",
     "linked_playbook": null,
     "created_at": "2026-04-13T10:00:00Z",
-    "closed_at": "2026-04-14T16:00:00Z"
+    "closed_at": "2026-04-14T16:00:00Z",
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "CASE-8599",
@@ -553,7 +603,9 @@
     "linked_bug": "BUG-3348",
     "linked_playbook": "PB-124",
     "created_at": "2026-08-06T12:00:00Z",
-    "closed_at": "2026-08-06T16:30:00Z"
+    "closed_at": "2026-08-06T16:30:00Z",
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "CASE-8930",
@@ -573,7 +625,9 @@
     "linked_bug": "BUG-3355",
     "linked_playbook": null,
     "created_at": "2026-10-21T09:00:00Z",
-    "closed_at": "2026-10-21T13:00:00Z"
+    "closed_at": "2026-10-21T13:00:00Z",
+    "region": "APAC",
+    "sub_region": "ap-southeast-1"
   },
   {
     "id": "CASE-8999",
@@ -594,6 +648,8 @@
     "linked_bug": "BUG-3362",
     "linked_playbook": "PB-125",
     "created_at": "2026-11-13T14:00:00Z",
-    "closed_at": "2026-11-13T17:45:00Z"
+    "closed_at": "2026-11-13T17:45:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   }
 ]

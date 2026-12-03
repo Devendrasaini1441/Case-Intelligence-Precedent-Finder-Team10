@@ -18,11 +18,15 @@ class TicketMetadata(BaseModel):
     product: str | None = "NexusCore Platform"
     version: str | None = None
     component: str | None = None
+    region: str | None = None
+    sub_region: str | None = None
 
 
 class ExtractedSignals(BaseModel):
     component: str = "Unknown"
     product_version: str = ""
+    region: str = ""
+    sub_region: str = ""
     symptoms: list[str] = Field(default_factory=list)
     error_signatures: list[str] = Field(default_factory=list)
     environment: dict[str, str] = Field(default_factory=dict)
@@ -37,6 +41,8 @@ class TriageRequest(BaseModel):
     ticket: str = Field(..., min_length=1, description="Raw customer problem statement")
     metadata: TicketMetadata = Field(default_factory=TicketMetadata)
     signals_override: ExtractedSignals | None = None
+    region_filter: str | None = None
+    same_region_only: bool = False
 
 
 class ExtractSignalsRequest(BaseModel):
@@ -56,6 +62,7 @@ class ScoreBreakdown(BaseModel):
     lexical: float
     version_alignment: float
     resolution_validity: float
+    region_alignment: float = 0.0
     recency: float
     component_boost: float = 0.0
     feedback_boost: float = 0.0
@@ -68,6 +75,9 @@ class PrecedentCard(BaseModel):
     source_type: SourceType
     title: str
     component: str
+    region: str = "GLOBAL"
+    sub_region: str | None = None
+    region_match: Literal["same", "adjacent", "global", "different", "unknown"] = "unknown"
     status: str
     applicable_versions: list[str] = Field(default_factory=list)
     fixed_in_version: str | None = None
@@ -89,7 +99,7 @@ class PrecedentCard(BaseModel):
 
 
 class AlertBanner(BaseModel):
-    type: Literal["ACTIVE_INCIDENT", "EMERGING_CLUSTER", "VERSION_MISMATCH", "NOVEL_ISSUE"]
+    type: Literal["ACTIVE_INCIDENT", "EMERGING_CLUSTER", "REGIONAL_INCIDENT", "VERSION_MISMATCH", "NOVEL_ISSUE"]
     severity: Literal["critical", "warning", "info"]
     title: str
     message: str
@@ -123,6 +133,7 @@ class TriageResponse(BaseModel):
     candidates_scanned: int
     sources_searched: int = 4
     est_triage_time_saved_minutes: int
+    region_hotspots: dict[str, Any] = Field(default_factory=dict)
     timings: TriageTimings
     llm_mode: str
 

@@ -272,9 +272,29 @@ class SignalExtractor:
                 if not any(pct in s for s in symptoms):
                     symptoms.append(f"progress/metric at {pct}")
 
+        region = (metadata.region or "").strip().upper()
+        sub_region = (metadata.sub_region or "").strip().lower()
+        if not region:
+            low_raw = raw_ticket.lower()
+            for token, reg_val in (
+                ("us-east", "NA"), ("us-west", "NA"), ("north america", "NA"),
+                ("eu-west", "EMEA"), ("eu-central", "EMEA"), ("emea", "EMEA"), ("europe", "EMEA"),
+                ("ap-south", "APAC"), ("ap-southeast", "APAC"), ("apac", "APAC"),
+                ("sa-east", "LATAM"), ("latam", "LATAM"),
+            ):
+                if token in low_raw:
+                    region = reg_val
+                    if "-" in token and not sub_region:
+                        m_sub = re.search(rf"\b({token}[-\d]*)\b", low_raw)
+                        if m_sub:
+                            sub_region = m_sub.group(1)
+                    break
+
         signals = ExtractedSignals(
             component=component,
             product_version=version,
+            region=region,
+            sub_region=sub_region,
             symptoms=symptoms or [cleaned[:100]],
             error_signatures=merged_errors,
             environment=dict(payload.get("environment") or {}),

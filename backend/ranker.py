@@ -191,6 +191,31 @@ def compute_recency_score(candidate: RetrievedCandidate) -> float:
         return 0.5
 
 
+def assess_region_alignment(
+    ticket_region: str,
+    doc_region: str,
+    cfg: dict[str, Any],
+) -> tuple[str, float]:
+    """
+    Evaluate region proximity as a ranking signal (never a silent hard filter):
+    same > global > adjacent > unknown > different.
+    """
+    r_scores = cfg.get("region_scores", {})
+    t_reg = (ticket_region or "").strip().upper()
+    d_reg = (doc_region or "GLOBAL").strip().upper()
+
+    if d_reg == "GLOBAL":
+        return "global", float(r_scores.get("global", 0.65))
+    if not t_reg:
+        return "unknown", float(r_scores.get("unknown", 0.40))
+    if t_reg == d_reg:
+        return "same", float(r_scores.get("same", 1.0))
+    adj = cfg.get("adjacent_regions", {}).get(t_reg, [])
+    if d_reg in adj:
+        return "adjacent", float(r_scores.get("adjacent", 0.45))
+    return "different", float(r_scores.get("different", 0.0))
+
+
 @dataclass
 class RankedCandidate:
     """Scored candidate with full explainability & guardrail flags ready for synthesis."""
@@ -198,6 +223,7 @@ class RankedCandidate:
     candidate: RetrievedCandidate
     version_compatibility: str
     version_warning: str | None
+    region_match: str
     resolution_validity_label: str
     unverified_warning: str | None
     confidence: float
@@ -238,6 +264,9 @@ class HybridRanker:
         ver_compat, ver_align, ver_warning = assess_version_compatibility(
             signals.product_version, cand
         )
+        reg_match, reg_score = assess_region_alignment(
+            signals.region, cand.doc.region, cfg
+        )
         res_val, res_label, unver_warning = assess_resolution_validity(cand)
         recency = compute_recency_score(cand)
         fb_boost = self.feedback_store.get_validity_boost(cand.doc.id, signals.component)
@@ -256,6 +285,7 @@ class HybridRanker:
             + float(w["lexical"]) * cand.lexical_score
             + float(w["version_alignment"]) * ver_align
             + float(w["resolution_validity"]) * res_val
+            + float(w.get("region", 0.08)) * reg_score
             + float(w["recency"]) * recency
             + comp_boost
             + fb_boost
@@ -280,6 +310,7 @@ class HybridRanker:
             lexical=round(cand.lexical_score, 4),
             version_alignment=round(ver_align, 4),
             resolution_validity=round(res_val, 4),
+            region_alignment=round(reg_score, 4),
             recency=round(recency, 4),
             component_boost=round(comp_boost, 4),
             feedback_boost=round(fb_boost, 4),
@@ -299,6 +330,7 @@ class HybridRanker:
             candidate=cand,
             version_compatibility=ver_compat,
             version_warning=ver_warning,
+            region_match=reg_match,
             resolution_validity_label=res_label,
             unverified_warning=unver_warning,
             confidence=confidence,
@@ -307,10 +339,54 @@ class HybridRanker:
             is_diagnostic_playbook=is_diag,
         )
 
+    def compute_region_hotspots(self, region: str) -> dict[str, Any]:
+        """Compute 7-day component and bug hotspots for the target region."""
+        target = (region or "").strip().upper()
+        comp_counts: dict[str, int] = {}
+        bug_counts: dict[str, int] = {}
+        case_ids: list[str] = []
+
+        for src in ("open_cases", "resolved_cases"):
+            for doc in self.repository.docs_by_source.get(src, []):
+                if target and doc.region.upper() != target:
+                    continue
+                ts_str = doc.raw.get("opened_at") or doc.raw.get("created_at")
+                if ts_str:
+                    try:
+                        dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                        hours_old = (REFERENCE_NOW - dt).total_seconds() / 3600.0
+                        if hours_old > 168:  # > 7 days
+                            continue
+                    except Exception:
+                        pass
+                case_ids.append(doc.id)
+                comp_counts[doc.component] = comp_counts.get(doc.component, 0) + 1
+                lb = doc.raw.get("linked_bug")
+                if lb:
+                    bug_counts[lb] = bug_counts.get(lb, 0) + 1
+
+        top_components = [
+            {"component": k, "cases": v}
+            for k, v in sorted(comp_counts.items(), key=lambda kv: -kv[1])[:4]
+        ]
+        top_bugs = [
+            {"bug_id": k, "cases": v}
+            for k, v in sorted(bug_counts.items(), key=lambda kv: -kv[1])[:4]
+        ]
+        return {
+            "region": target or "ALL",
+            "window_days": 7,
+            "total_recent_cases": len(case_ids),
+            "top_components": top_components,
+            "top_bugs": top_bugs,
+        }
+
     def rank_and_guard(
         self,
         retrieved: dict[SourceType, list[RetrievedCandidate]],
         signals: ExtractedSignals,
+        region_filter: str | None = None,
+        same_region_only: bool = False,
     ) -> tuple[dict[SourceType, list[RankedCandidate]], list[AlertBanner], float, bool]:
         """
         Rank candidates per source and evaluate all 4 guardrail conditions.
@@ -324,6 +400,11 @@ class HybridRanker:
         novel_thresh = float(guard.get("novel_issue_confidence_threshold", 0.44))
 
         ranked: dict[SourceType, list[RankedCandidate]] = {}
+        eff_region = (region_filter or "").strip().upper()
+        if eff_region == "ALL":
+            eff_region = ""
+        target_reg = eff_region or (signals.region or "").strip().upper()
+
         for src, cands in retrieved.items():
             scored = [self._score_candidate(c, signals, cfg) for c in cands]
             # Filter out totally irrelevant noise (except keep top diagnostic playbooks available)
@@ -335,6 +416,19 @@ class HybridRanker:
                 and (0.5 * sc.candidate.semantic_score + 0.5 * sc.candidate.lexical_score) >= 0.42
                 or sc.is_diagnostic_playbook
             ]
+            # Optional user-requested region filter / same-region-only toggle
+            if eff_region:
+                filtered = [
+                    sc
+                    for sc in filtered
+                    if sc.candidate.doc.region.upper() in (eff_region, "GLOBAL")
+                ]
+            elif same_region_only and target_reg:
+                filtered = [
+                    sc
+                    for sc in filtered
+                    if sc.region_match in ("same", "global")
+                ]
             filtered.sort(key=lambda s: s.score_breakdown.final_score, reverse=True)
             ranked[src] = filtered[:top_n]
 
@@ -417,6 +511,7 @@ class HybridRanker:
             item
             for item in ranked["open_cases"]
             if item.confidence >= active_thresh
+            and item.candidate.semantic_score >= 0.38
             and (0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score) >= 0.35
         ]
         if matching_open:
@@ -467,6 +562,45 @@ class HybridRanker:
                         ),
                         related_ids=[m.candidate.doc.id for m in matching_open],
                         details={"cluster_size": len(matching_open)},
+                    )
+                )
+
+        # Regional incident detection: >=2 open or recent cases in the SAME region within window
+        if target_reg:
+            win_hours = int(guard.get("regional_incident_window_hours", 24))
+            min_reg_cases = int(guard.get("regional_incident_min_cases", 2))
+            reg_matches: list[RankedCandidate] = []
+            for item in ranked["open_cases"]:
+                text_sim = 0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score
+                if (
+                    item.region_match == "same"
+                    and item.confidence >= 0.58
+                    and item.candidate.semantic_score >= 0.38
+                    and text_sim >= 0.35
+                ):
+                    ts_str = item.candidate.doc.raw.get("opened_at") or item.candidate.doc.raw.get("created_at")
+                    within = True
+                    if ts_str:
+                        try:
+                            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                            within = (REFERENCE_NOW - dt).total_seconds() / 3600.0 <= win_hours
+                        except Exception:
+                            within = True
+                    if within:
+                        reg_matches.append(item)
+            if len(reg_matches) >= min_reg_cases:
+                alerts.append(
+                    AlertBanner(
+                        type="REGIONAL_INCIDENT",
+                        severity="warning",
+                        title=f"Possible regional incident: {len(reg_matches)} cases in {target_reg} in the last {win_hours}h",
+                        message=(
+                            f"{len(reg_matches)} matching cases in {target_reg} "
+                            f"({', '.join(m.candidate.doc.id for m in reg_matches)}) affecting {signals.component}. "
+                            "Check regional deployment/infra status."
+                        ),
+                        related_ids=[m.candidate.doc.id for m in reg_matches],
+                        details={"region": target_reg, "count": len(reg_matches), "window_hours": win_hours},
                     )
                 )
 

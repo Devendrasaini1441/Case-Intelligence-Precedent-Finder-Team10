@@ -85,6 +85,8 @@ async def triage(req: TriageRequest) -> TriageResponse:
         ticket=req.ticket,
         metadata=req.metadata,
         signals_override=req.signals_override,
+        region_filter=req.region_filter,
+        same_region_only=req.same_region_only,
     )
 
 

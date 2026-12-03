@@ -3,6 +3,7 @@ import { Cpu, Plus, RefreshCw, X, HelpCircle } from 'lucide-react'
 
 const COMPONENTS = ['Gateway', 'Batch Sync', 'Reporting', 'Auth', 'Unknown']
 const VERSIONS = ['', 'v3.4', 'v3.6', 'v3.8', 'v4.0', 'v4.1', 'v4.2', 'v4.3']
+const REGIONS = ['', 'NA', 'EMEA', 'APAC', 'LATAM']
 
 export default function SignalChips({ signals, setSignals, onRerun, loading }) {
   const [newError, setNewError] = useState('')
@@ -79,6 +80,21 @@ export default function SignalChips({ signals, setSignals, onRerun, loading }) {
             <option value="">Unknown / Missing</option>
             {VERSIONS.filter(Boolean).map((v) => (
               <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
+        </div>
+        <div className="col-span-2">
+          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Region
+          </label>
+          <select
+            value={signals.region || ''}
+            onChange={(e) => setSignals({ ...signals, region: e.target.value })}
+            className="w-full rounded-md border border-sky-200 bg-sky-50/70 px-2 py-1 text-xs font-semibold text-sky-800 focus:outline-none dark:border-sky-900 dark:bg-sky-950/60 dark:text-sky-300"
+          >
+            <option value="">Unspecified / Global</option>
+            {REGIONS.filter(Boolean).map((r) => (
+              <option key={r} value={r}>{r}</option>
             ))}
           </select>
         </div>

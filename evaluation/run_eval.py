@@ -44,6 +44,8 @@ def evaluate_ticket(orch: TriageOrchestrator, ticket: dict[str, Any]) -> dict[st
         product=ticket.get("product"),
         version=ticket.get("version"),
         component=ticket.get("component"),
+        region=ticket.get("region"),
+        sub_region=ticket.get("sub_region"),
     )
     res = orch.run_triage_sync(ticket["ticket_text"], meta)
 

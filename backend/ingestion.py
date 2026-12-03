@@ -34,6 +34,8 @@ class IndexedDocument:
     versions: list[str]
     fixed_in_version: str | None
     status: str
+    region: str
+    sub_region: str
     semantic_text: str
     lexical_text: str
     raw: dict[str, Any]
@@ -153,6 +155,8 @@ class KnowledgeRepository:
                     versions=versions,
                     fixed_in_version=rec.get("fixed_in_version"),
                     status=rec.get("status", "unknown"),
+                    region=rec.get("region", "GLOBAL"),
+                    sub_region=rec.get("sub_region", "global"),
                     semantic_text=_build_semantic_text(source_type, rec),
                     lexical_text=_build_lexical_text(source_type, rec),
                     raw=rec,

@@ -140,6 +140,10 @@ def _mock_synthesize(ranked: RankedCandidate, signals: ExtractedSignals) -> dict
             sig_parts.append(f"exact error signature ({', '.join(hits)})")
     if ranked.version_compatibility == "exact" and signals.product_version:
         sig_parts.append(f"version ({signals.product_version})")
+    if ranked.region_match == "same" and signals.region:
+        sig_parts.append(f"same region ({signals.region})")
+    elif ranked.region_match == "adjacent" and signals.region:
+        sig_parts.append(f"adjacent region ({doc.region} near {signals.region})")
     sig_desc = ", ".join(sig_parts) if sig_parts else f"semantic/lexical overlap on [{matched_list}]"
 
     if src == "open_cases":
@@ -371,6 +375,9 @@ class GroundedSynthesizer:
                         source_type=src,
                         title=doc.title,
                         component=doc.component,
+                        region=doc.region,
+                        sub_region=doc.sub_region,
+                        region_match=rc.region_match,  # type: ignore[arg-type]
                         status=doc.status,
                         applicable_versions=doc.versions,
                         fixed_in_version=doc.fixed_in_version,

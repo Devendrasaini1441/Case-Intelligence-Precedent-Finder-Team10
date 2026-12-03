@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertTriangle, Flame, Layers, ShieldAlert, Link2, Flag } from 'lucide-react'
+import { AlertTriangle, Flame, Globe, Layers, ShieldAlert, Link2, Flag } from 'lucide-react'
 
 export default function AlertBanners({ alerts, onLinkDuplicate, onFlagGap }) {
   if (!alerts || alerts.length === 0) return null
@@ -13,9 +13,11 @@ export default function AlertBanners({ alerts, onLinkDuplicate, onFlagGap }) {
             ? Flame
             : alert.type === 'EMERGING_CLUSTER'
               ? Layers
-              : alert.type === 'VERSION_MISMATCH'
-                ? ShieldAlert
-                : AlertTriangle
+              : alert.type === 'REGIONAL_INCIDENT'
+                ? Globe
+                : alert.type === 'VERSION_MISMATCH'
+                  ? ShieldAlert
+                  : AlertTriangle
 
         return (
           <div

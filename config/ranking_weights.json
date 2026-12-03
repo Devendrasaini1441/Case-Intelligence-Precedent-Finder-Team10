@@ -1,9 +1,10 @@
 {
   "weights": {
-    "semantic": 0.40,
-    "lexical": 0.22,
-    "version_alignment": 0.18,
-    "resolution_validity": 0.14,
+    "semantic": 0.36,
+    "lexical": 0.21,
+    "version_alignment": 0.16,
+    "resolution_validity": 0.13,
+    "region": 0.08,
     "recency": 0.06
   },
   "component_match_boost": 0.08,
@@ -17,6 +18,19 @@
     "mismatch": 0.0
   },
   "version_mismatch_penalty": 0.22,
+  "region_scores": {
+    "same": 1.0,
+    "global": 0.65,
+    "adjacent": 0.45,
+    "unknown": 0.40,
+    "different": 0.0
+  },
+  "adjacent_regions": {
+    "NA": ["LATAM"],
+    "LATAM": ["NA"],
+    "EMEA": ["APAC"],
+    "APAC": ["EMEA"]
+  },
   "resolution_validity_scores": {
     "approved_playbook": 1.0,
     "confirmed_fix": 1.0,
@@ -31,9 +45,11 @@
     "speculative": 0.20
   },
   "guardrails": {
-    "active_incident_threshold": 0.62,
-    "novel_issue_confidence_threshold": 0.46,
-    "minimum_display_relevance": 0.30,
+    "active_incident_threshold": 0.65,
+    "novel_issue_confidence_threshold": 0.44,
+    "minimum_display_relevance": 0.28,
+    "regional_incident_window_hours": 24,
+    "regional_incident_min_cases": 2,
     "feedback_confirmed_boost_per_vote": 0.05,
     "feedback_max_boost": 0.15
   },

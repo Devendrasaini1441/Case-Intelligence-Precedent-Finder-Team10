@@ -77,6 +77,7 @@ class TriageOrchestrator:
             candidates_scanned=candidates_scanned,
             sources_searched=4,
             est_triage_time_saved_minutes=saved_mins,
+            region_hotspots=self.ranker.compute_region_hotspots(signals.region),
             timings=TriageTimings(
                 signal_extraction_ms=round(t_extract, 2),
                 retrieval_ms=round(t_retrieve, 2),
@@ -92,6 +93,8 @@ class TriageOrchestrator:
         ticket: str,
         metadata: TicketMetadata,
         signals_override: ExtractedSignals | None = None,
+        region_filter: str | None = None,
+        same_region_only: bool = False,
     ) -> TriageResponse:
         """Async 3-stage pipeline used by FastAPI endpoints."""
         t_start = time.perf_counter()
@@ -109,7 +112,9 @@ class TriageOrchestrator:
         t_retrieve = (time.perf_counter() - t1) * 1000.0
 
         t2 = time.perf_counter()
-        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(retrieved, signals)
+        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(
+            retrieved, signals, region_filter=region_filter, same_region_only=same_region_only
+        )
         t_rank = (time.perf_counter() - t2) * 1000.0
 
         return self._build_response(
@@ -132,6 +137,8 @@ class TriageOrchestrator:
         ticket: str,
         metadata: TicketMetadata,
         signals_override: ExtractedSignals | None = None,
+        region_filter: str | None = None,
+        same_region_only: bool = False,
     ) -> TriageResponse:
         """Synchronous 3-stage pipeline used by CLI/evaluation runner."""
         t_start = time.perf_counter()
@@ -149,7 +156,9 @@ class TriageOrchestrator:
         t_retrieve = (time.perf_counter() - t1) * 1000.0
 
         t2 = time.perf_counter()
-        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(retrieved, signals)
+        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(
+            retrieved, signals, region_filter=region_filter, same_region_only=same_region_only
+        )
         t_rank = (time.perf_counter() - t2) * 1000.0
 
         return self._build_response(

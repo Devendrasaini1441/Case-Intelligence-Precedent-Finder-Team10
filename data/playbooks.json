@@ -27,7 +27,9 @@
       "Check active executor queue depth returns to 0: nexusctl metrics get reporting.csv.queue_depth"
     ],
     "rollback_notes": "Revert reporting.csv.async_streaming=false and reporting.csv.pool_size=8, then restart nexus-reporting-worker.",
-    "created_at": "2026-09-15T12:00:00Z"
+    "created_at": "2026-09-15T12:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-109",
@@ -55,7 +57,9 @@
       "Confirm zero ERR_SYNC_TIMEOUT_804 events in /var/log/nexus/gateway-batch.log for 15 minutes."
     ],
     "rollback_notes": "Reset batch_worker.max_db_connections=32 and reload nexus-gateway-worker if DB connection limits are approached.",
-    "created_at": "2026-12-03T08:10:00Z"
+    "created_at": "2026-12-03T08:10:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-072",
@@ -85,7 +89,9 @@
       "Confirm ERR_JWT_CLOCK_SKEW_401 stops appearing on v3.x edge nodes."
     ],
     "rollback_notes": "Remove --legacy-hs256-fallback and set auth.jwt.disable_nbf_validation=false once NTP is healthy.",
-    "created_at": "2025-11-05T09:30:00Z"
+    "created_at": "2025-11-05T09:30:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-112",
@@ -114,7 +120,9 @@
       "Run incremental S3 sync and confirm checkpoint state transitions to COMMITTED."
     ],
     "rollback_notes": "Reset batch.checkpoint.lock_ordering=default and restart nexus-batch-sync.",
-    "created_at": "2026-08-20T10:45:00Z"
+    "created_at": "2026-08-20T10:45:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-115",
@@ -143,7 +151,9 @@
       "Test IdP-initiated and SP-initiated SAML login and confirm HTTP 200 callback."
     ],
     "rollback_notes": "Set auth.saml.trust_forwarded_proto=false and reload nexus-auth.",
-    "created_at": "2026-10-09T11:00:00Z"
+    "created_at": "2026-10-09T11:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-120",
@@ -176,7 +186,9 @@
       "Verify archive integrity with tar -tzf /tmp/nexus-diag-*.tar.gz and confirm PII redaction."
     ],
     "rollback_notes": "Read-only collection; remove temporary files in /tmp after uploading.",
-    "created_at": "2026-10-01T08:00:00Z"
+    "created_at": "2026-10-01T08:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-118",
@@ -209,7 +221,9 @@
       "Confirm clock offset is <50ms and no unmasked bearer tokens exist in /tmp/auth-keys.log."
     ],
     "rollback_notes": "Auth trace auto-expires after 10 minutes; zero persistent config changes.",
-    "created_at": "2026-10-05T09:00:00Z"
+    "created_at": "2026-10-05T09:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-121",
@@ -241,7 +255,9 @@
       "Confirm output files are non-empty and attach to case."
     ],
     "rollback_notes": "Read-only operation.",
-    "created_at": "2026-10-07T10:00:00Z"
+    "created_at": "2026-10-07T10:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-122",
@@ -273,7 +289,9 @@
       "Verify /tmp/batch-state.json includes current stage percentage and lock wait queue."
     ],
     "rollback_notes": "Read-only operation.",
-    "created_at": "2026-10-08T10:30:00Z"
+    "created_at": "2026-10-08T10:30:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-101",
@@ -300,7 +318,9 @@
       "Hold idle WebSocket open for 180s and confirm zero close frames."
     ],
     "rollback_notes": "Revert heartbeat_interval_ms to 0.",
-    "created_at": "2026-06-12T09:00:00Z"
+    "created_at": "2026-06-12T09:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-102",
@@ -328,7 +348,9 @@
       "Monitor Redis INFO commandstats for zero NOSCRIPT errors."
     ],
     "rollback_notes": "Set ratelimit.use_static_lua_bundle=false.",
-    "created_at": "2026-06-25T10:00:00Z"
+    "created_at": "2026-06-25T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-103",
@@ -357,7 +379,9 @@
       "Confirm 502 rate drops to 0% during top-of-hour."
     ],
     "rollback_notes": "Restore mtls.crl_refresh_minutes=15.",
-    "created_at": "2026-11-11T10:00:00Z"
+    "created_at": "2026-11-11T10:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-105",
@@ -386,7 +410,9 @@
       "Compare JSON ID field against backend DB row."
     ],
     "rollback_notes": "Remove header policy.",
-    "created_at": "2026-07-19T10:00:00Z"
+    "created_at": "2026-07-19T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-106",
@@ -411,7 +437,9 @@
       "Verify circuit breaker transitions to CLOSED within 15s."
     ],
     "rollback_notes": "Remove ttl override.",
-    "created_at": "2026-09-29T10:00:00Z"
+    "created_at": "2026-09-29T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-107",
@@ -438,7 +466,9 @@
       "Generate test PDF report and verify chart labels render."
     ],
     "rollback_notes": "Set server_svg_raster=false.",
-    "created_at": "2026-08-30T10:00:00Z"
+    "created_at": "2026-08-30T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-108",
@@ -467,7 +497,9 @@
       "Re-run multi-tenant rollup and confirm peak RSS stays below 70%."
     ],
     "rollback_notes": "Revert spill_threshold_mb.",
-    "created_at": "2026-08-01T10:00:00Z"
+    "created_at": "2026-08-01T10:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-110",
@@ -494,7 +526,9 @@
       "Verify only one digest email is sent per schedule run."
     ],
     "rollback_notes": "Set lock_ttl_seconds=60.",
-    "created_at": "2026-11-19T10:00:00Z"
+    "created_at": "2026-11-19T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-111",
@@ -521,7 +555,9 @@
       "Open exported .xlsx in Excel and confirm CJK characters render."
     ],
     "rollback_notes": "Set force_utf8_shared_strings=false.",
-    "created_at": "2026-10-13T10:00:00Z"
+    "created_at": "2026-10-13T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-113",
@@ -551,7 +587,9 @@
       "Trigger controlled rebalance and verify lag recovers <60s."
     ],
     "rollback_notes": "Restore max_poll_records=500.",
-    "created_at": "2026-09-10T10:00:00Z"
+    "created_at": "2026-09-10T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-114",
@@ -580,7 +618,9 @@
       "Verify Snowflake COPY completes without invalid escape errors."
     ],
     "rollback_notes": "Disable strip_nul_bytes transform.",
-    "created_at": "2026-11-23T10:00:00Z"
+    "created_at": "2026-11-23T10:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-116",
@@ -605,7 +645,9 @@
       "Confirm 412 PreconditionFailed errors stop."
     ],
     "rollback_notes": "Restore parallel_block_uploads=4 after upgrading to v4.3.",
-    "created_at": "2026-11-05T10:00:00Z"
+    "created_at": "2026-11-05T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-117",
@@ -634,7 +676,9 @@
       "Open 3 concurrent browser tabs and confirm silent refresh succeeds."
     ],
     "rollback_notes": "Set refresh_grace_window_ms=0.",
-    "created_at": "2026-11-27T10:00:00Z"
+    "created_at": "2026-11-27T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-119",
@@ -661,7 +705,9 @@
       "Run nexus-auth test-ldap-user and confirm <500ms lookup."
     ],
     "rollback_notes": "Restore default LDAP depth.",
-    "created_at": "2026-09-01T10:00:00Z"
+    "created_at": "2026-09-01T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-123",
@@ -687,7 +733,9 @@
       "Observe Redis hit rate remains above 80%."
     ],
     "rollback_notes": "Restore local_cache_ttl_seconds=300.",
-    "created_at": "2026-11-30T10:00:00Z"
+    "created_at": "2026-11-30T10:00:00Z",
+    "region": "LATAM",
+    "sub_region": "sa-east-1"
   },
   {
     "id": "PB-124",
@@ -714,7 +762,9 @@
       "Run route reload under h2load and confirm 0 RST_STREAM errors."
     ],
     "rollback_notes": "Set drain_grace_seconds=0.",
-    "created_at": "2026-08-06T10:00:00Z"
+    "created_at": "2026-08-06T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-125",
@@ -739,7 +789,9 @@
       "Verify schema evolution job commits cleanly."
     ],
     "rollback_notes": "Set bind_by_name=false.",
-    "created_at": "2026-11-13T10:00:00Z"
+    "created_at": "2026-11-13T10:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   },
   {
     "id": "PB-126",
@@ -768,6 +820,8 @@
       "Inspect pcap in tshark for ALPN protocol list."
     ],
     "rollback_notes": "Stop tcpdump and delete pcap after upload.",
-    "created_at": "2026-12-01T14:00:00Z"
+    "created_at": "2026-12-01T14:00:00Z",
+    "region": "GLOBAL",
+    "sub_region": "global"
   }
 ]

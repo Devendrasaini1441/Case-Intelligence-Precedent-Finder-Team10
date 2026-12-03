@@ -4,6 +4,7 @@ import { Sparkles, RotateCcw, Search, FileText } from 'lucide-react'
 const COMPONENTS = ['', 'Gateway', 'Batch Sync', 'Reporting', 'Auth']
 const VERSIONS = ['', 'v3.4', 'v3.6', 'v3.8', 'v4.0', 'v4.1', 'v4.2', 'v4.3']
 const SEVERITIES = ['Sev-1', 'Sev-2', 'Sev-3', 'Sev-4']
+const REGIONS = ['', 'NA', 'EMEA', 'APAC', 'LATAM']
 
 export default function IntakePanel({
   demoTickets,
@@ -120,6 +121,21 @@ export default function IntakePanel({
             <option value="">Auto-detect</option>
             {COMPONENTS.filter(Boolean).map((c) => (
               <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <div className="col-span-2">
+          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Region
+          </label>
+          <select
+            value={metadata.region || ''}
+            onChange={(e) => setMetadata({ ...metadata, region: e.target.value })}
+            className="w-full rounded-md border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
+            <option value="">Auto-detect / Any</option>
+            {REGIONS.filter(Boolean).map((r) => (
+              <option key={r} value={r}>{r}</option>
             ))}
           </select>
         </div>

@@ -24,7 +24,9 @@
       "active_cases": [],
       "expected_alerts": [],
       "notes": "Plain-language freeze symptom must match CSV serializer thread-pool starvation (BUG-2401 + PB-104) and rank CASE-8842 above noisy CASE-8719/CASE-8790."
-    }
+    },
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "DEMO-02",
@@ -51,10 +53,13 @@
       "resolved_cases": [],
       "expected_alerts": [
         "ACTIVE_INCIDENT",
-        "EMERGING_CLUSTER"
+        "EMERGING_CLUSTER",
+        "REGIONAL_INCIDENT"
       ],
       "notes": "Must surface CASE-9088 & CASE-9093 with Emerging Cluster banner, BUG-3312 (fix_in_progress), and PB-109."
-    }
+    },
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "DEMO-03",
@@ -83,7 +88,9 @@
         "VERSION_MISMATCH"
       ],
       "notes": "High-similarity v3.x records (CASE-7410, BUG-1902, PB-072) must carry explicit VERSION MISMATCH warning explaining legacy flag is unsafe on v4.3."
-    }
+    },
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "DEMO-04",
@@ -108,7 +115,9 @@
         "NOVEL_ISSUE"
       ],
       "notes": "Zero matching bugs/cases: must trigger 'No confident match, possible novel issue' banner, show ONLY diagnostic playbooks + missing_info, and fabricate zero root causes."
-    }
+    },
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "DEMO-05",
@@ -134,7 +143,9 @@
       ],
       "expected_alerts": [],
       "notes": "Confirmed fix CASE-8910 and PB-112 must outrank unverified CASE-8755 and noisy closed_no_response/speculative CASE-8601/CASE-8614."
-    }
+    },
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "DEMO-06",
@@ -161,7 +172,9 @@
       ],
       "expected_alerts": [],
       "notes": "BM25 exact match on ERR_SAML_AUDIENCE_403 combined with semantic proxy context surfaces BUG-3240, PB-115, CASE-8960."
-    }
+    },
+    "region": "EMEA",
+    "sub_region": "eu-west-1"
   },
   {
     "id": "DEMO-07",
@@ -187,7 +200,9 @@
       ],
       "expected_alerts": [],
       "notes": "Version omitted in intake; missing_info prompts TSR to ask for product version and file format. TSR can add v4.1 chip and re-run."
-    }
+    },
+    "region": "NA",
+    "sub_region": "us-east-1"
   },
   {
     "id": "DEMO-08",
@@ -213,6 +228,34 @@
         "ACTIVE_INCIDENT"
       ],
       "notes": "Matches single open peer case CASE-9097 (investigating by Priya Nair, no linked bug yet) and diagnostic playbook PB-126."
+    },
+    "region": "APAC",
+    "sub_region": "ap-south-1"
+  },
+  {
+    "id": "DEMO-09",
+    "label": "Enhancement 1: Region Boost \u2014 APAC Redshift STS failure (v4.2)",
+    "scenario": "Region-Aware Filtering & Hotspot",
+    "edge_case": "Same-Region Boost & Hotspot Detection",
+    "ticket_id": "CASE-9145",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Batch Sync",
+    "region": "APAC",
+    "sub_region": "ap-southeast-3",
+    "ticket_text": "In our ap-southeast-3 cluster on v4.2, Batch Sync Redshift IAM role assume fails with InvalidClientTokenId after the STS regional endpoint update.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9077"
+      ],
+      "bugs": [],
+      "playbooks": [],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "ACTIVE_INCIDENT"
+      ],
+      "notes": "Same-region (APAC) open case CASE-9077 receives strong region boost and surfaces APAC Region Hotspots."
     }
   }
 ]

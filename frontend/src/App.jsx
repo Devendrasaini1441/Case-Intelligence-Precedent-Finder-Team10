@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bug,
   Compass,
+  Globe,
   History,
   MessageSquareText,
   Moon,
@@ -34,11 +35,14 @@ export default function App() {
     product: 'NexusCore Platform',
     version: '',
     component: '',
+    region: '',
   })
 
   const [signals, setSignals] = useState(null)
   const [triageResult, setTriageResult] = useState(null)
   const [activeTab, setActiveTab] = useState('all')
+  const [regionFilter, setRegionFilter] = useState('ALL')
+  const [sameRegionOnly, setSameRegionOnly] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [toast, setToast] = useState('')
@@ -71,6 +75,7 @@ export default function App() {
             product: first.product,
             version: first.version,
             component: first.component,
+            region: first.region || '',
           })
         }
       })
@@ -93,7 +98,10 @@ export default function App() {
       product: found.product,
       version: found.version,
       component: found.component,
+      region: found.region || '',
     })
+    setRegionFilter('ALL')
+    setSameRegionOnly(false)
     setSignals(null)
     setTriageResult(null)
     setErrorMsg('')
@@ -108,13 +116,16 @@ export default function App() {
       product: 'NexusCore Platform',
       version: '',
       component: '',
+      region: '',
     })
+    setRegionFilter('ALL')
+    setSameRegionOnly(false)
     setSignals(null)
     setTriageResult(null)
     setErrorMsg('')
   }
 
-  const runTriage = async (overrideSignals = null) => {
+  const runTriage = async (overrideSignals = null, nextRegionFilter = regionFilter, nextSameOnly = sameRegionOnly) => {
     if (!ticketText.trim()) return
     setLoading(true)
     setErrorMsg('')
@@ -126,6 +137,8 @@ export default function App() {
           ticket: ticketText,
           metadata,
           signals_override: overrideSignals,
+          region_filter: nextRegionFilter === 'ALL' ? null : nextRegionFilter,
+          same_region_only: nextSameOnly,
         }),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -391,6 +404,68 @@ export default function App() {
                 onLinkDuplicate={handleLinkDuplicate}
                 onFlagGap={handleFlagGap}
               />
+
+              {/* Region Filter Bar + 7-Day Region Hotspot Mini-Panel */}
+              <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-12">
+                <div className="flex flex-wrap items-center gap-3 md:col-span-6">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <Globe className="h-3.5 w-3.5 text-indigo-500" />
+                    Region Filter:
+                  </div>
+                  <select
+                    value={regionFilter}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setRegionFilter(val)
+                      runTriage(signals, val, sameRegionOnly)
+                    }}
+                    className="rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <option value="ALL">All Regions</option>
+                    <option value="NA">NA</option>
+                    <option value="EMEA">EMEA</option>
+                    <option value="APAC">APAC</option>
+                    <option value="LATAM">LATAM</option>
+                  </select>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={sameRegionOnly}
+                      onChange={(e) => {
+                        const checked = e.target.checked
+                        setSameRegionOnly(checked)
+                        runTriage(signals, regionFilter, checked)
+                      }}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Same region only
+                  </label>
+                </div>
+
+                {triageResult.region_hotspots && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-600 dark:border-slate-800 dark:text-slate-400 md:col-span-6 md:justify-end md:border-t-0 md:pt-0">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {triageResult.region_hotspots.region} 7d Hotspot ({triageResult.region_hotspots.total_recent_cases} cases):
+                    </span>
+                    {(triageResult.region_hotspots.top_components || []).slice(0, 3).map((c) => (
+                      <span
+                        key={c.component}
+                        className="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        {c.component}: {c.cases}
+                      </span>
+                    ))}
+                    {(triageResult.region_hotspots.top_bugs || []).slice(0, 2).map((b) => (
+                      <span
+                        key={b.bug_id}
+                        className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                      >
+                        {b.bug_id} ({b.cases})
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {/* Confidence Header + Category Tabs */}
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">

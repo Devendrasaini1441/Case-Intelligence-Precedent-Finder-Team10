@@ -2011,7 +2011,7 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "bugs": ["BUG-3312"],
                 "playbooks": ["PB-109"],
                 "resolved_cases": [],
-                "expected_alerts": ["ACTIVE_INCIDENT", "EMERGING_CLUSTER"],
+                "expected_alerts": ["ACTIVE_INCIDENT", "EMERGING_CLUSTER", "REGIONAL_INCIDENT"],
                 "notes": "Must surface CASE-9088 & CASE-9093 with Emerging Cluster banner, BUG-3312 (fix_in_progress), and PB-109.",
             },
         },
@@ -2156,7 +2156,102 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "notes": "Matches single open peer case CASE-9097 (investigating by Priya Nair, no linked bug yet) and diagnostic playbook PB-126.",
             },
         },
+        {
+            "id": "DEMO-09",
+            "label": "Enhancement 1: Region Boost — APAC Redshift STS failure (v4.2)",
+            "scenario": "Region-Aware Filtering & Hotspot",
+            "edge_case": "Same-Region Boost & Hotspot Detection",
+            "ticket_id": "CASE-9145",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Batch Sync",
+            "region": "APAC",
+            "sub_region": "ap-southeast-3",
+            "ticket_text": (
+                "In our ap-southeast-3 cluster on v4.2, Batch Sync Redshift IAM role assume fails "
+                "with InvalidClientTokenId after the STS regional endpoint update."
+            ),
+            "expected_results": {
+                "active_cases": ["CASE-9077"],
+                "bugs": [],
+                "playbooks": [],
+                "resolved_cases": [],
+                "expected_alerts": ["ACTIVE_INCIDENT"],
+                "notes": "Same-region (APAC) open case CASE-9077 receives strong region boost and surfaces APAC Region Hotspots.",
+            },
+        },
     ]
+
+
+SUB_REGIONS: dict[str, str] = {
+    "NA": "us-east-1",
+    "EMEA": "eu-west-1",
+    "APAC": "ap-southeast-1",
+    "LATAM": "sa-east-1",
+    "GLOBAL": "global",
+}
+
+REGION_OVERRIDES: dict[str, tuple[str, str]] = {
+    # Scenario A (NA)
+    "CASE-8842": ("NA", "us-east-1"),
+    "CASE-8859": ("NA", "us-west-2"),
+    "CASE-8719": ("LATAM", "sa-east-1"),
+    "CASE-8790": ("EMEA", "eu-central-1"),
+    "BUG-2401": ("NA", "us-east-1"),
+    # Scenario B (EMEA cluster)
+    "CASE-9088": ("EMEA", "eu-west-1"),
+    "CASE-9093": ("EMEA", "eu-west-1"),
+    "BUG-3312": ("EMEA", "eu-west-1"),
+    # Scenario C1 (NA)
+    "CASE-7410": ("NA", "us-east-1"),
+    "CASE-7455": ("NA", "us-west-2"),
+    "BUG-1902": ("NA", "us-east-1"),
+    # Demo 5 (NA)
+    "CASE-8910": ("NA", "us-east-1"),
+    "CASE-8755": ("EMEA", "eu-west-1"),
+    "CASE-8601": ("APAC", "ap-south-1"),
+    "CASE-8614": ("LATAM", "sa-east-1"),
+    "BUG-3105": ("NA", "us-east-1"),
+    # Demo 6 (EMEA)
+    "CASE-8960": ("EMEA", "eu-west-1"),
+    "CASE-8972": ("EMEA", "eu-central-1"),
+    "BUG-3240": ("EMEA", "eu-west-1"),
+    # Demo 8 & 9 (APAC)
+    "CASE-9097": ("APAC", "ap-south-1"),
+    "CASE-9077": ("APAC", "ap-southeast-3"),
+    "CASE-9082": ("APAC", "ap-southeast-1"),
+    "BUG-3308": ("APAC", "ap-southeast-1"),
+    # Demo tickets
+    "DEMO-01": ("NA", "us-east-1"),
+    "DEMO-02": ("EMEA", "eu-west-1"),
+    "DEMO-03": ("NA", "us-east-1"),
+    "DEMO-04": ("NA", "us-east-1"),
+    "DEMO-05": ("NA", "us-east-1"),
+    "DEMO-06": ("EMEA", "eu-west-1"),
+    "DEMO-07": ("NA", "us-east-1"),
+    "DEMO-08": ("APAC", "ap-south-1"),
+    "DEMO-09": ("APAC", "ap-southeast-3"),
+}
+
+DEFAULT_REGION_CYCLE = ["NA", "EMEA", "APAC", "LATAM"]
+
+
+def apply_region_metadata(filename: str, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ensure every record has deterministic region and sub_region fields."""
+    for i, rec in enumerate(records):
+        rid = rec.get("id", "")
+        if rid in REGION_OVERRIDES:
+            reg, sub = REGION_OVERRIDES[rid]
+        elif filename == "playbooks.json":
+            # Most approved playbooks apply globally; legacy/regional ones still have explicit region
+            reg, sub = ("GLOBAL", "global") if i % 4 != 3 else (DEFAULT_REGION_CYCLE[i % 4], SUB_REGIONS[DEFAULT_REGION_CYCLE[i % 4]])
+        else:
+            reg = rec.get("region") or DEFAULT_REGION_CYCLE[i % len(DEFAULT_REGION_CYCLE)]
+            sub = rec.get("sub_region") or SUB_REGIONS.get(reg, "global")
+        rec["region"] = reg
+        rec["sub_region"] = sub
+    return records
 
 
 def seed_all() -> dict[str, int]:
@@ -2173,9 +2268,10 @@ def seed_all() -> dict[str, int]:
 
     counts: dict[str, int] = {}
     for filename, payload in datasets.items():
+        enriched = apply_region_metadata(filename, payload)
         path = DATA_DIR / filename
-        path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-        counts[filename] = len(payload)
+        path.write_text(json.dumps(enriched, indent=2), encoding="utf-8")
+        counts[filename] = len(enriched)
 
     feedback_path = DATA_DIR / "feedback.json"
     if not feedback_path.exists():

@@ -1,0 +1,168 @@
+"""
+Triage Orchestration Service coordinating Stages 1, 2, and 3 end-to-end.
+"""
+
+from __future__ import annotations
+
+import time
+
+from backend.config import get_ranking_config
+from backend.feedback_store import FeedbackStore
+from backend.ingestion import KnowledgeRepository
+from backend.llm_client import LLMClient
+from backend.models import (
+    ExtractedSignals,
+    TicketMetadata,
+    TriageResponse,
+    TriageResults,
+    TriageTimings,
+)
+from backend.ranker import HybridRanker
+from backend.retriever import MultiSourceRetriever
+from backend.synthesizer import GroundedSynthesizer
+
+
+class TriageOrchestrator:
+    """Coordinates Signal Extraction -> Multi-Source Retrieval -> Ranking & Guardrails -> Synthesis."""
+
+    def __init__(self) -> None:
+        self.repository = KnowledgeRepository()
+        self.llm_client = LLMClient()
+        self.feedback_store = FeedbackStore()
+        self.signal_extractor = SignalExtractorRef = None
+        from backend.signal_extractor import SignalExtractor
+
+        self.signal_extractor = SignalExtractor(self.llm_client)
+        self.retriever = MultiSourceRetriever(self.repository)
+        self.ranker = HybridRanker(self.repository, self.feedback_store)
+        self.synthesizer = GroundedSynthesizer(self.llm_client)
+
+    def _build_response(
+        self,
+        ticket_id: str | None,
+        signals: ExtractedSignals,
+        ranked_by_source: dict,
+        alerts: list,
+        overall_confidence: float,
+        is_novel_issue: bool,
+        candidates_scanned: int,
+        t_extract: float,
+        t_retrieve: float,
+        t_rank: float,
+        mode_used: str,
+        t_start: float,
+    ) -> TriageResponse:
+        t3 = time.perf_counter()
+        cards_by_source = self.synthesizer.synthesize_cards(ranked_by_source, signals)
+        t_synth = (time.perf_counter() - t3) * 1000.0
+        t_total = (time.perf_counter() - t_start) * 1000.0
+
+        conf_label = "High" if overall_confidence >= 0.68 else ("Medium" if overall_confidence >= 0.45 else "Low")
+        cfg = get_ranking_config()
+        saved_mins = int(cfg.get("triage_time_saved_assumption_minutes", 18))
+
+        return TriageResponse(
+            ticket_id=ticket_id,
+            signals=signals,
+            results=TriageResults(
+                active_cases=cards_by_source["open_cases"],
+                bugs=cards_by_source["bugs"],
+                playbooks=cards_by_source["playbooks"],
+                resolved_cases=cards_by_source["resolved_cases"],
+            ),
+            alerts=alerts,
+            overall_confidence=overall_confidence,
+            overall_confidence_label=conf_label,  # type: ignore[arg-type]
+            is_novel_issue=is_novel_issue,
+            candidates_scanned=candidates_scanned,
+            sources_searched=4,
+            est_triage_time_saved_minutes=saved_mins,
+            timings=TriageTimings(
+                signal_extraction_ms=round(t_extract, 2),
+                retrieval_ms=round(t_retrieve, 2),
+                ranking_ms=round(t_rank, 2),
+                synthesis_ms=round(t_synth, 2),
+                total_ms=round(t_total, 2),
+            ),
+            llm_mode=mode_used,
+        )
+
+    async def run_triage(
+        self,
+        ticket: str,
+        metadata: TicketMetadata,
+        signals_override: ExtractedSignals | None = None,
+    ) -> TriageResponse:
+        """Async 3-stage pipeline used by FastAPI endpoints."""
+        t_start = time.perf_counter()
+
+        t0 = time.perf_counter()
+        if signals_override is not None:
+            signals = signals_override
+            mode_used = self.llm_client.active_mode
+        else:
+            signals, mode_used = self.signal_extractor.extract(ticket, metadata)
+        t_extract = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        retrieved, scanned = await self.retriever.retrieve_all(ticket, signals)
+        t_retrieve = (time.perf_counter() - t1) * 1000.0
+
+        t2 = time.perf_counter()
+        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(retrieved, signals)
+        t_rank = (time.perf_counter() - t2) * 1000.0
+
+        return self._build_response(
+            ticket_id=metadata.case_id,
+            signals=signals,
+            ranked_by_source=ranked,
+            alerts=alerts,
+            overall_confidence=overall_conf,
+            is_novel_issue=is_novel,
+            candidates_scanned=scanned,
+            t_extract=t_extract,
+            t_retrieve=t_retrieve,
+            t_rank=t_rank,
+            mode_used=mode_used,
+            t_start=t_start,
+        )
+
+    def run_triage_sync(
+        self,
+        ticket: str,
+        metadata: TicketMetadata,
+        signals_override: ExtractedSignals | None = None,
+    ) -> TriageResponse:
+        """Synchronous 3-stage pipeline used by CLI/evaluation runner."""
+        t_start = time.perf_counter()
+
+        t0 = time.perf_counter()
+        if signals_override is not None:
+            signals = signals_override
+            mode_used = self.llm_client.active_mode
+        else:
+            signals, mode_used = self.signal_extractor.extract(ticket, metadata)
+        t_extract = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        retrieved, scanned = self.retriever.retrieve_all_sync(ticket, signals)
+        t_retrieve = (time.perf_counter() - t1) * 1000.0
+
+        t2 = time.perf_counter()
+        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(retrieved, signals)
+        t_rank = (time.perf_counter() - t2) * 1000.0
+
+        return self._build_response(
+            ticket_id=metadata.case_id,
+            signals=signals,
+            ranked_by_source=ranked,
+            alerts=alerts,
+            overall_confidence=overall_conf,
+            is_novel_issue=is_novel,
+            candidates_scanned=scanned,
+            t_extract=t_extract,
+            t_retrieve=t_retrieve,
+            t_rank=t_rank,
+            mode_used=mode_used,
+            t_start=t_start,
+        )

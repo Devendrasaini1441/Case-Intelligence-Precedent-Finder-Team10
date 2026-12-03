@@ -2870,6 +2870,872 @@
         "CASE-8842",
         "CASE-8859"
       ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:29.675476+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9101",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9084",
+        "BUG-2401",
+        "BUG-3355",
+        "PB-104",
+        "PB-121",
+        "CASE-8842",
+        "CASE-8859"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T21:20:00Z",
+        "end_utc": "2026-12-03T03:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:39:29.724422+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9104",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9088",
+        "CASE-9093",
+        "BUG-3312",
+        "BUG-3282",
+        "PB-109",
+        "PB-113",
+        "CASE-8812",
+        "CASE-8985"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:29.779804+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9115",
+      "category": "AUTHENTICATION_ISSUE",
+      "is_novel_issue": false,
+      "overall_confidence": 0.8611,
+      "shown_ids": [
+        "CASE-9045",
+        "CASE-9061",
+        "BUG-1902",
+        "BUG-3319",
+        "PB-072",
+        "PB-118",
+        "CASE-7410",
+        "CASE-7455"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:29.853706+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9120",
+      "category": "REMOTE_AGENT_NOT_WORKING",
+      "is_novel_issue": true,
+      "overall_confidence": 0.36,
+      "shown_ids": [
+        "PB-120",
+        "PB-126"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:29.894089+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9125",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9088",
+        "CASE-9070",
+        "BUG-3105",
+        "BUG-2401",
+        "PB-112",
+        "PB-104",
+        "CASE-8910",
+        "CASE-8614"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:29.940763+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9130",
+      "category": "AUTHENTICATION_ISSUE",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9061",
+        "CASE-9072",
+        "BUG-3240",
+        "BUG-3331",
+        "PB-115",
+        "PB-118",
+        "CASE-8960",
+        "CASE-8972"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:29.992033+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9135",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9084",
+        "BUG-2401",
+        "BUG-3270",
+        "PB-104",
+        "PB-111",
+        "CASE-8842",
+        "CASE-8859"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.056955+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9140",
+      "category": "REMOTE_AGENT_NOT_WORKING",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9097",
+        "CASE-9085",
+        "BUG-3155",
+        "BUG-3120",
+        "PB-126",
+        "PB-106",
+        "CASE-8880",
+        "CASE-8930"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:30.108790+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9145",
+      "category": "PERMISSION_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 0.8921,
+      "shown_ids": [
+        "CASE-9077",
+        "CASE-9070",
+        "BUG-3308",
+        "BUG-3362",
+        "PB-125",
+        "PB-116",
+        "CASE-8985",
+        "CASE-8999"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.160792+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9150",
+      "category": "AUTHENTICATION_ISSUE",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9061",
+        "CASE-9083",
+        "BUG-3240",
+        "BUG-3331",
+        "PB-115",
+        "PB-118",
+        "CASE-8972",
+        "CASE-8960"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:30.210324+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9155",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9074",
+        "BUG-2401",
+        "BUG-3355",
+        "PB-104",
+        "PB-111",
+        "CASE-8842",
+        "CASE-8859"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.259955+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9160",
+      "category": "UI_BROKEN",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9074",
+        "BUG-3188",
+        "BUG-3355",
+        "PB-107",
+        "PB-104",
+        "CASE-8640",
+        "CASE-8922"
+      ]
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.38,
+      "timestamp": "2026-12-03T07:39:30.307850+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.31,
+      "timestamp": "2026-12-03T07:39:30.314516+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.38,
+      "timestamp": "2026-12-03T07:39:30.314516+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.324172+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9165",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9074",
+        "BUG-2401",
+        "BUG-3270",
+        "PB-104",
+        "PB-121",
+        "CASE-8842",
+        "CASE-8859"
+      ]
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.33,
+      "timestamp": "2026-12-03T07:39:30.355624+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.3,
+      "timestamp": "2026-12-03T07:39:30.371469+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.4,
+      "timestamp": "2026-12-03T07:39:30.371469+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.371469+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9170",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9084",
+        "BUG-2401",
+        "BUG-3355",
+        "PB-104",
+        "PB-121",
+        "CASE-8859",
+        "CASE-8842"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T09:00:00Z",
+        "end_utc": "2026-12-03T11:30:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:39:30.435287+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9175",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 0.9938,
+      "shown_ids": [
+        "CASE-9034",
+        "CASE-9088",
+        "BUG-3295",
+        "BUG-3362",
+        "PB-114",
+        "PB-125",
+        "CASE-8999",
+        "CASE-8985"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:45:00Z",
+        "end_utc": "2026-12-03T10:15:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.476735+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9180",
+      "category": "PERMISSION_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9061",
+        "CASE-9085",
+        "BUG-3331",
+        "BUG-3319",
+        "PB-123",
+        "PB-115",
+        "CASE-8972",
+        "CASE-8960"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:15:00Z",
+        "end_utc": "2026-12-03T09:45:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.533633+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9185",
+      "category": "UI_BROKEN",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9074",
+        "BUG-3188",
+        "BUG-3355",
+        "PB-107",
+        "PB-104",
+        "CASE-8640",
+        "CASE-8922"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T11:00:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.593525+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9190",
+      "category": "AUTHENTICATION_ISSUE",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9061",
+        "CASE-9083",
+        "BUG-3240",
+        "BUG-3331",
+        "PB-115",
+        "PB-118",
+        "CASE-8960",
+        "CASE-8972"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "playbook_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:39:30.642207+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9195",
+      "category": "PLAYBOOK_FAILURE",
+      "is_novel_issue": false,
+      "overall_confidence": 0.874,
+      "shown_ids": [
+        "CASE-9074",
+        "CASE-9084",
+        "BUG-3204",
+        "BUG-3355",
+        "PB-104",
+        "PB-108",
+        "CASE-8550",
+        "CASE-8842"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:50:00Z",
+        "end_utc": "2026-12-03T11:20:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.692198+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9200",
+      "category": "REMOTE_AGENT_NOT_WORKING",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9097",
+        "CASE-9085",
+        "BUG-3155",
+        "BUG-3120",
+        "PB-126",
+        "PB-106",
+        "CASE-8880",
+        "CASE-8511"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:39:30.743598+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9205",
+      "category": "REMOTE_AGENT_NOT_WORKING",
+      "is_novel_issue": true,
+      "overall_confidence": 0.36,
+      "shown_ids": [
+        "PB-126",
+        "PB-120"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T14:30:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:39:30.795333+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9210",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9080",
+        "CASE-9084",
+        "BUG-2401",
+        "BUG-3270",
+        "PB-104",
+        "PB-121",
+        "CASE-8842",
+        "CASE-8859"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "ALL",
+      "lines_returned": 3,
+      "timestamp": "2026-12-03T07:39:33.167654+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9125",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9034",
+        "CASE-9088",
+        "BUG-3105",
+        "BUG-3295",
+        "PB-112",
+        "PB-104",
+        "CASE-8910",
+        "CASE-8755"
+      ]
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "ALL",
+      "lines_returned": 3,
+      "timestamp": "2026-12-03T07:39:33.255237+00:00"
+    },
+    {
+      "type": "triage_completed",
+      "ticket_id": "CASE-9125",
+      "category": "PARSING_ERROR",
+      "is_novel_issue": false,
+      "overall_confidence": 1.0,
+      "shown_ids": [
+        "CASE-9034",
+        "CASE-9088",
+        "BUG-3105",
+        "BUG-3295",
+        "PB-112",
+        "PB-104",
+        "CASE-8910",
+        "CASE-8755"
+      ]
     }
   ]
 }

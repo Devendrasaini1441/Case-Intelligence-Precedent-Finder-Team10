@@ -342,5 +342,63 @@
       "expected_alerts": [],
       "notes": "Zero keyword overlap with 'Chromium sandbox fontconfig'; layered query expansion retrieves BUG-3188 & PB-107 in top 3."
     }
+  },
+  {
+    "id": "DEMO-13",
+    "label": "Enhancement 4: Context Enrichment \u2014 Single customer_id auto-fills 5 fields",
+    "scenario": "Case Identity Enrichment",
+    "edge_case": "Chained Auto-Fill Across minime -> c4 -> malachite",
+    "ticket_id": "CASE-9165",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "",
+    "component": "Reporting",
+    "region": "NA",
+    "customer_id": "CUST-1042",
+    "ticket_text": "Reports hang on CSV export after recent update. Customer only provided customer_id.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842"
+      ],
+      "expected_alerts": [],
+      "notes": "CUST-1042 triggers chained lookup across minime -> c4 -> malachite to auto-fill customer_code=ACME-FIN, region=NA, project_id=PRJ-410, source_version=v4.1, source_url."
+    },
+    "sub_region": "us-east-1"
+  },
+  {
+    "id": "DEMO-14",
+    "label": "Enhancement 4: Enrichment Conflict \u2014 c4 vs malachite version/region conflict",
+    "scenario": "Case Identity Enrichment Conflict",
+    "edge_case": "Conflicting Tool Values & Partial Lookup",
+    "ticket_id": "CASE-9170",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "",
+    "component": "Reporting",
+    "region": "EMEA",
+    "customer_id": "CUST-2099",
+    "ticket_text": "Export button stalls indefinitely when generating large CSV files for CONFLICT-CORP.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842"
+      ],
+      "expected_alerts": [],
+      "notes": "CUST-2099 detects conflicting source_version (v4.1 c4 vs v4.2 malachite) and region (NA vs EMEA) and surfaces both choices to TSR."
+    },
+    "sub_region": "eu-west-1"
   }
 ]

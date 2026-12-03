@@ -1,0 +1,17 @@
+{
+  "enrichment_mode": "mock",
+  "connector_timeout_seconds": 1.5,
+  "max_resolution_rounds": 3,
+  "field_priority": {
+    "customer_code": ["minime", "c4"],
+    "customer_id": ["minime", "c4"],
+    "region": ["minime", "c4", "malachite"],
+    "project_id": ["c4", "minime", "malachite"],
+    "source_url": ["malachite", "c4"],
+    "source_version": ["malachite", "c4"]
+  },
+  "privacy": {
+    "mask_in_llm_prompts": ["customer_id", "customer_code"],
+    "never_log_env_keys": ["MINIME_TOKEN", "C4_TOKEN", "MALACHITE_TOKEN", "LOG_API_TOKEN"]
+  }
+}

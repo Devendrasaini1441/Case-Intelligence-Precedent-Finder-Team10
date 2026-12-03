@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import IntakePanel from './components/IntakePanel.jsx'
+import CaseContextPanel from './components/CaseContextPanel.jsx'
 import SignalChips from './components/SignalChips.jsx'
 import AlertBanners from './components/AlertBanners.jsx'
 import PrecedentCard from './components/PrecedentCard.jsx'
@@ -36,6 +37,7 @@ export default function App() {
     version: '',
     component: '',
     region: '',
+    customer_id: '',
   })
 
   const [signals, setSignals] = useState(null)
@@ -77,6 +79,7 @@ export default function App() {
             version: first.version,
             component: first.component,
             region: first.region || '',
+            customer_id: first.customer_id || '',
           })
         }
       })
@@ -100,6 +103,7 @@ export default function App() {
       version: found.version,
       component: found.component,
       region: found.region || '',
+      customer_id: found.customer_id || '',
     })
     setRegionFilter('ALL')
     setSameRegionOnly(false)
@@ -118,6 +122,7 @@ export default function App() {
       version: '',
       component: '',
       region: '',
+      customer_id: '',
     })
     setRegionFilter('ALL')
     setSameRegionOnly(false)
@@ -126,7 +131,7 @@ export default function App() {
     setErrorMsg('')
   }
 
-  const runTriage = async (overrideSignals = null, nextRegionFilter = regionFilter, nextSameOnly = sameRegionOnly) => {
+  const runTriage = async (overrideSignals = null, nextRegionFilter = regionFilter, nextSameOnly = sameRegionOnly, nextMetadata = metadata) => {
     if (!ticketText.trim()) return
     setLoading(true)
     setErrorMsg('')
@@ -136,7 +141,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ticket: ticketText,
-          metadata,
+          metadata: nextMetadata,
           signals_override: overrideSignals,
           region_filter: nextRegionFilter === 'ALL' ? null : nextRegionFilter,
           same_region_only: nextSameOnly,
@@ -151,6 +156,18 @@ export default function App() {
       setErrorMsg(`Triage request failed: ${err.message}`)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleResolveContextField = (field, value) => {
+    const updatedMeta = {
+      ...metadata,
+      [field]: value,
+      ...(field === 'source_version' ? { version: value } : {}),
+    }
+    setMetadata(updatedMeta)
+    if (triageResult) {
+      runTriage(null, regionFilter, sameRegionOnly, updatedMeta)
     }
   }
 
@@ -351,6 +368,10 @@ export default function App() {
             onAnalyze={() => runTriage(null)}
             onClear={handleClear}
             loading={loading}
+          />
+          <CaseContextPanel
+            enrichment={triageResult?.enrichment}
+            onResolveField={handleResolveContextField}
           />
           <SignalChips
             signals={signals}

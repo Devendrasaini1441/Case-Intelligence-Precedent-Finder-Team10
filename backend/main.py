@@ -17,6 +17,7 @@ from backend.models import (
     ExtractSignalsRequest,
     FeedbackRequest,
     SourceType,
+    TicketMetadata,
     TriageRequest,
     TriageResponse,
 )
@@ -77,6 +78,18 @@ def get_demo_tickets() -> dict[str, Any]:
 def extract_signals(req: ExtractSignalsRequest) -> dict[str, Any]:
     signals, mode_used = orchestrator.signal_extractor.extract(req.ticket, req.metadata)
     return {"signals": signals, "llm_mode": mode_used}
+
+
+@app.post("/api/enrich")
+def enrich_context(meta: TicketMetadata) -> dict[str, Any]:
+    return orchestrator.enrichment_service.enrich({
+        "customer_code": meta.customer_code,
+        "customer_id": meta.customer_id,
+        "region": meta.region,
+        "source_version": meta.source_version or meta.version,
+        "source_url": meta.source_url,
+        "project_id": meta.project_id,
+    })
 
 
 @app.post("/api/triage", response_model=TriageResponse)

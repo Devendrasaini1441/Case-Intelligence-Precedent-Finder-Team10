@@ -1,0 +1,298 @@
+{
+  "events": [
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.82,
+      "timestamp": "2026-12-03T07:28:21.891802+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.69,
+      "timestamp": "2026-12-03T07:28:21.897122+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.44,
+      "timestamp": "2026-12-03T07:28:21.897122+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.52,
+      "timestamp": "2026-12-03T07:28:21.948122+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.76,
+      "timestamp": "2026-12-03T07:28:21.949846+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.87,
+      "timestamp": "2026-12-03T07:28:21.953475+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.5,
+      "timestamp": "2026-12-03T07:28:22.949687+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.56,
+      "timestamp": "2026-12-03T07:28:22.949687+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "customer_code",
+        "region",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.42,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.38,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.34,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "customer_code",
+        "region",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.39,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region"
+      ],
+      "latency_ms": 0.38,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "miss",
+      "resolved_fields": [],
+      "latency_ms": 0.34,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "customer_code",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region"
+      ],
+      "latency_ms": 0.43,
+      "timestamp": "2026-12-03T07:28:22.965610+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "customer_code",
+        "region"
+      ],
+      "outcome": "miss",
+      "resolved_fields": [],
+      "latency_ms": 0.33,
+      "timestamp": "2026-12-03T07:28:22.980633+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "error",
+      "resolved_fields": [],
+      "latency_ms": 0.4,
+      "timestamp": "2026-12-03T07:28:22.980633+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id"
+      ],
+      "outcome": "error",
+      "resolved_fields": [],
+      "latency_ms": 0.32,
+      "timestamp": "2026-12-03T07:28:22.980633+00:00"
+    }
+  ]
+}

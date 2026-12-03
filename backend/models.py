@@ -20,6 +20,11 @@ class TicketMetadata(BaseModel):
     component: str | None = None
     region: str | None = None
     sub_region: str | None = None
+    customer_id: str | None = None
+    customer_code: str | None = None
+    project_id: str | None = None
+    source_url: str | None = None
+    source_version: str | None = None
 
 
 class ExtractedSignals(BaseModel):
@@ -143,6 +148,7 @@ class TriageResponse(BaseModel):
     est_triage_time_saved_minutes: int
     region_hotspots: dict[str, Any] = Field(default_factory=dict)
     query_expansion_debug: list[dict[str, Any]] = Field(default_factory=list)
+    enrichment: dict[str, Any] = Field(default_factory=dict)
     timings: TriageTimings
     llm_mode: str
 

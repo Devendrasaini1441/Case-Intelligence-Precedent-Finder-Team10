@@ -7,6 +7,7 @@ from __future__ import annotations
 import time
 
 from backend.config import get_ranking_config
+from backend.enrichment import EnrichmentService, mask_sensitive_fields
 from backend.feedback_store import FeedbackStore
 from backend.ingestion import KnowledgeRepository
 from backend.llm_client import LLMClient
@@ -32,6 +33,7 @@ class TriageOrchestrator:
         self.llm_client = LLMClient()
         self.feedback_store = FeedbackStore()
         self.signal_extractor = SignalExtractor(self.llm_client)
+        self.enrichment_service = EnrichmentService()
         self.query_expander = QueryExpander(self.llm_client)
         self.retriever = MultiSourceRetriever(self.repository)
         self.ranker = HybridRanker(self.repository, self.feedback_store)
@@ -52,6 +54,7 @@ class TriageOrchestrator:
         mode_used: str,
         t_start: float,
         expansion_debug: list[dict] | None = None,
+        enrichment_data: dict | None = None,
     ) -> TriageResponse:
         t3 = time.perf_counter()
         cards_by_source = self.synthesizer.synthesize_cards(ranked_by_source, signals)
@@ -80,6 +83,7 @@ class TriageOrchestrator:
             est_triage_time_saved_minutes=saved_mins,
             region_hotspots=self.ranker.compute_region_hotspots(signals.region),
             query_expansion_debug=expansion_debug or [],
+            enrichment=enrichment_data or {},
             timings=TriageTimings(
                 signal_extraction_ms=round(t_extract, 2),
                 retrieval_ms=round(t_retrieve, 2),
@@ -89,6 +93,62 @@ class TriageOrchestrator:
             ),
             llm_mode=mode_used,
         )
+
+    def _prepare_signals_with_enrichment(
+        self,
+        ticket: str,
+        metadata: TicketMetadata,
+        signals_override: ExtractedSignals | None,
+    ) -> tuple[ExtractedSignals, str, dict, dict]:
+        """
+        Run Case Context Enrichment BEFORE retrieval so auto-filled region/version
+        feed directly into ranking, while masking customer identifiers before LLM prompts.
+        """
+        provided_identity = {
+            "customer_code": metadata.customer_code,
+            "customer_id": metadata.customer_id,
+            "region": metadata.region,
+            "source_version": metadata.source_version or metadata.version,
+            "source_url": metadata.source_url,
+            "project_id": metadata.project_id,
+        }
+        enrichment_data = self.enrichment_service.enrich(provided_identity)
+        resolved = enrichment_data["resolved_values"]
+
+        enriched_meta = metadata.model_copy(
+            update={
+                "region": metadata.region or resolved.get("region") or None,
+                "version": metadata.version or metadata.source_version or resolved.get("source_version") or None,
+                "customer_id": metadata.customer_id or resolved.get("customer_id") or None,
+                "customer_code": metadata.customer_code or resolved.get("customer_code") or None,
+                "project_id": metadata.project_id or resolved.get("project_id") or None,
+                "source_url": metadata.source_url or resolved.get("source_url") or None,
+                "source_version": metadata.source_version or resolved.get("source_version") or None,
+            }
+        )
+
+        # Privacy guard: mask customer_id/customer_code before LLM signal extraction
+        masked_ticket = mask_sensitive_fields(ticket, resolved)
+
+        if signals_override is not None:
+            signals = signals_override
+            mode_used = self.llm_client.active_mode
+        else:
+            signals, mode_used = self.signal_extractor.extract(masked_ticket, enriched_meta)
+
+        # Propagate auto-filled region/version if still empty
+        if not signals.region and resolved.get("region"):
+            signals.region = resolved["region"]
+        if not signals.product_version and resolved.get("source_version"):
+            signals.product_version = resolved["source_version"]
+
+        # Append unresolved/conflicting enrichment prompts to missing_info
+        for q in enrichment_data.get("missing_questions", []):
+            if q not in signals.missing_info:
+                signals.missing_info.append(q)
+
+        exp = self.query_expander.expand(ticket, signals)
+        return signals, mode_used, exp, enrichment_data
 
     async def run_triage(
         self,
@@ -102,12 +162,9 @@ class TriageOrchestrator:
         t_start = time.perf_counter()
 
         t0 = time.perf_counter()
-        if signals_override is not None:
-            signals = signals_override
-            mode_used = self.llm_client.active_mode
-        else:
-            signals, mode_used = self.signal_extractor.extract(ticket, metadata)
-        exp = self.query_expander.expand(ticket, signals)
+        signals, mode_used, exp, enrichment_data = self._prepare_signals_with_enrichment(
+            ticket, metadata, signals_override
+        )
         t_extract = (time.perf_counter() - t0) * 1000.0
 
         t1 = time.perf_counter()
@@ -159,6 +216,7 @@ class TriageOrchestrator:
             mode_used=mode_used,
             t_start=t_start,
             expansion_debug=debug_trace,
+            enrichment_data=enrichment_data,
         )
 
     def run_triage_sync(
@@ -173,12 +231,9 @@ class TriageOrchestrator:
         t_start = time.perf_counter()
 
         t0 = time.perf_counter()
-        if signals_override is not None:
-            signals = signals_override
-            mode_used = self.llm_client.active_mode
-        else:
-            signals, mode_used = self.signal_extractor.extract(ticket, metadata)
-        exp = self.query_expander.expand(ticket, signals)
+        signals, mode_used, exp, enrichment_data = self._prepare_signals_with_enrichment(
+            ticket, metadata, signals_override
+        )
         t_extract = (time.perf_counter() - t0) * 1000.0
 
         t1 = time.perf_counter()
@@ -230,4 +285,5 @@ class TriageOrchestrator:
             mode_used=mode_used,
             t_start=t_start,
             expansion_debug=debug_trace,
+            enrichment_data=enrichment_data,
         )

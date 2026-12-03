@@ -1,0 +1,7 @@
+[
+  {"project_id": "PRJ-410", "source_url": "https://acme-fin.nexus.internal/reporting", "source_version": "v4.1", "region": "NA", "confidence": 0.99},
+  {"project_id": "PRJ-420", "source_url": "https://euro-bank.eu.nexus.internal/gateway", "source_version": "v4.2", "region": "EMEA", "confidence": 0.99},
+  {"project_id": "PRJ-422", "source_url": "https://nordic-pay.eu.nexus.internal/batch", "source_version": "v4.2", "region": "EMEA", "confidence": 0.98},
+  {"project_id": "PRJ-425", "source_url": "https://sg-retail.apac.nexus.internal/sync", "source_version": "v4.2", "region": "APAC", "confidence": 0.97},
+  {"project_id": "PRJ-499", "source_url": "https://conflict-corp.nexus.internal/reporting", "source_version": "v4.2", "region": "EMEA", "confidence": 0.91}
+]

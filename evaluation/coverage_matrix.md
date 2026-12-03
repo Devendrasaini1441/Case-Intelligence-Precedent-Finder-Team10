@@ -1,15 +1,15 @@
 # Precedent & Edge-Case Coverage Matrix
 
-**Overall Edge-Case Pass Rate:** 12/12 PASS · **Average Latency:** 39.6 ms
+**Overall Edge-Case Pass Rate:** 14/14 PASS · **Average Latency:** 51.2 ms
 
 ## Precision@3 by Knowledge Source
 
 | Source | Precision@3 | Scenarios Evaluated |
 |---|---:|---:|
 | `open_cases` | 100.0% | 3 |
-| `bugs` | 100.0% | 9 |
-| `playbooks` | 95.5% | 11 |
-| `resolved_cases` | 100.0% | 8 |
+| `bugs` | 100.0% | 11 |
+| `playbooks` | 96.2% | 13 |
+| `resolved_cases` | 100.0% | 10 |
 
 ## Scenario & Edge-Case Matrix
 
@@ -21,9 +21,11 @@
 | Scenario C (Novel Issue Fallback) | Novel Issues with No Exact Match | CASE-9120: On v4.3, whenever our quantum HSM hardware dongle rotates FIPS-203 ML-KEM post-quantum key... | PB:PB-120,PB-118 \| Alerts:[NOVEL_ISSUE] | PB:PB-120,PB-126 \| Alerts:[NOVEL_ISSUE] | **PASS** | Zero root-cause fabrication; diagnostic playbooks + missing_info only |
 | Edge Case 4 (Noise & Validity Ranking) | Unverified vs. Confirmed Fixes | CASE-9125: Nightly incremental S3 checkpointing on v4.1 deadlocks midway through sync and logs ERR_CH... | Bugs:BUG-3105 \| PB:PB-112 \| Resolved:CASE-8910 | Active:CASE-9088,CASE-9070 \| Bugs:BUG-3105,BUG-3282 \| PB:PB-112,PB-122 \| Resolved:CASE-8910,CASE-8614 | **PASS** | Confirmed fix CASE-8910 ranked #1 above unverified/closed noise |
 | Lexical + Semantic Hybrid | Exact Error Signature Overlap | CASE-9130: All enterprise SSO logins fail with ERR_SAML_AUDIENCE_403 right after we moved NexusCore v... | Bugs:BUG-3240 \| PB:PB-115 \| Resolved:CASE-8960,CASE-8972 | Active:CASE-9088 \| Bugs:BUG-3240,BUG-3331 \| PB:PB-115,PB-118 \| Resolved:CASE-8972,CASE-8960 | **PASS** | BM25 exact match on ERR_SAML_AUDIENCE_403 combined with semantic proxy context surfaces BUG-3240, PB-115, CASE-8960. |
-| Interactive Signal Refinement | Conversational Noise + Missing Version | CASE-9135: Hey there! CC'ing our account manager Sarah as well. Basically our analysts say exports ju... | Bugs:BUG-2401 \| PB:PB-104 \| Resolved:CASE-8842 | Active:CASE-9080,CASE-9084 \| Bugs:BUG-2401,BUG-3270 \| PB:PB-104,PB-111 \| Resolved:CASE-8842,CASE-8859 | **PASS** | Generated 4 missing-info prompts |
+| Interactive Signal Refinement | Conversational Noise + Missing Version | CASE-9135: Hey there! CC'ing our account manager Sarah as well. Basically our analysts say exports ju... | Bugs:BUG-2401 \| PB:PB-104 \| Resolved:CASE-8842 | Active:CASE-9080,CASE-9084 \| Bugs:BUG-2401,BUG-3270 \| PB:PB-104,PB-111 \| Resolved:CASE-8842,CASE-8859 | **PASS** | Generated 9 missing-info prompts |
 | Active Incident (Single Peer) | Concurrent Active Case Without Bug Yet | CASE-9140: Mobile app users on our v4.2 Gateway are getting ERR_TLS_ALPN_RESET errors intermittently ... | Active:CASE-9097 \| PB:PB-126 \| Alerts:[ACTIVE_INCIDENT] | Active:CASE-9097,CASE-9085 \| Bugs:BUG-3155,BUG-3240 \| PB:PB-126,PB-106 \| Resolved:CASE-8880,CASE-8930 \| Alerts:[ACTIVE_INCIDENT] | **PASS** | Matches single open peer case CASE-9097 (investigating by Priya Nair, no linked bug yet) and diagnostic playbook PB-126. |
 | Region-Aware Filtering & Hotspot | Same-Region Boost & Hotspot Detection | CASE-9145: In our ap-southeast-3 cluster on v4.2, Batch Sync Redshift IAM role assume fails with Inva... | Active:CASE-9077 \| Alerts:[ACTIVE_INCIDENT] | Active:CASE-9077,CASE-9070 \| Bugs:BUG-3308,BUG-3362 \| PB:PB-125,PB-116 \| Resolved:CASE-8985,CASE-8999 \| Alerts:[ACTIVE_INCIDENT] | **PASS** | Same-region (APAC) open case CASE-9077 receives strong region boost and surfaces APAC Region Hotspots. |
 | Client-Rating-Weighted Quality | Rating-Weighted Reordering Among Valid Fixes | CASE-9150: Enterprise Okta SAML SSO logins on v4.2 fail with ERR_SAML_AUDIENCE_403 behind our HTTPS r... | Bugs:BUG-3240 \| PB:PB-115 \| Resolved:CASE-8972,CASE-8960 | Active:CASE-9083,CASE-9088 \| Bugs:BUG-3240,BUG-3331 \| PB:PB-115,PB-117 \| Resolved:CASE-8972,CASE-8960 | **PASS** | Proven high-CSAT CASE-8972 outranked low-CSAT/reopened CASE-8960 |
 | Layered Vocabulary-Gap Bridging | Zero-Keyword-Overlap Symptom to Bug | CASE-9155: After yesterday's update, whenever finance tries pulling the big spreadsheet file, the lit... | Bugs:BUG-2401 \| PB:PB-104 \| Resolved:CASE-8842 | Active:CASE-9080,CASE-9074 \| Bugs:BUG-2401,BUG-3355 \| PB:PB-104,PB-111 \| Resolved:CASE-8842,CASE-8859 | **PASS** | Zero keyword overlap with 'Thread-pool starvation in CSV serializer'; concept map + symptom enrichment + case->bug bridge retrieve BUG-2401 & PB-104 in top 3. |
 | Layered Vocabulary-Gap Bridging | Zero-Keyword-Overlap UI Rendering Gap | CASE-9160: The weekly executive summary page looks broken on v4.2 — all the bar graphs show blank whi... | Bugs:BUG-3188 \| PB:PB-107 \| Resolved:CASE-8640 | Active:CASE-9080,CASE-9074 \| Bugs:BUG-3188,BUG-3355 \| PB:PB-107,PB-104 \| Resolved:CASE-8640,CASE-8922 | **PASS** | Zero keyword overlap with 'Chromium sandbox fontconfig'; layered query expansion retrieves BUG-3188 & PB-107 in top 3. |
+| Case Identity Enrichment | Chained Auto-Fill Across minime -> c4 -> malachite | CASE-9165: Reports hang on CSV export after recent update. Customer only provided customer_id.... | Bugs:BUG-2401 \| PB:PB-104 \| Resolved:CASE-8842 | Active:CASE-9080,CASE-9074 \| Bugs:BUG-2401,BUG-3270 \| PB:PB-104,PB-121 \| Resolved:CASE-8842,CASE-8859 | **PASS** | Auto-filled 5 fields via minime->c4->malachite before retrieval |
+| Case Identity Enrichment Conflict | Conflicting Tool Values & Partial Lookup | CASE-9170: Export button stalls indefinitely when generating large CSV files for CONFLICT-CORP.... | Bugs:BUG-2401 \| PB:PB-104 \| Resolved:CASE-8842 | Active:CASE-9088,CASE-9070 \| Bugs:BUG-2401,BUG-3312 \| PB:PB-104,PB-116 \| Resolved:CASE-8842,CASE-8859 \| Alerts:[ACTIVE_INCIDENT] | **PASS** | Detected c4 (v4.1) vs malachite (v4.2) conflict explicitly |

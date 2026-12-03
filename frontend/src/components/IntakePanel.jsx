@@ -124,7 +124,7 @@ export default function IntakePanel({
             ))}
           </select>
         </div>
-        <div className="col-span-2">
+        <div>
           <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
             Region
           </label>
@@ -138,6 +138,18 @@ export default function IntakePanel({
               <option key={r} value={r}>{r}</option>
             ))}
           </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Customer ID
+          </label>
+          <input
+            type="text"
+            value={metadata.customer_id || ''}
+            onChange={(e) => setMetadata({ ...metadata, customer_id: e.target.value })}
+            placeholder="e.g. CUST-1042"
+            className="w-full rounded-md border border-slate-300 bg-slate-50 px-2 py-1.5 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          />
         </div>
       </div>
 

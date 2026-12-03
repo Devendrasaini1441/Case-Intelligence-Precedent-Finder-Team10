@@ -1,0 +1,8 @@
+[
+  {"customer_id": "CUST-1042", "customer_code": "ACME-FIN", "region": "NA", "project_id": "PRJ-410", "confidence": 0.98},
+  {"customer_id": "CUST-1088", "customer_code": "EURO-BANK", "region": "EMEA", "project_id": "PRJ-420", "confidence": 0.97},
+  {"customer_id": "CUST-1104", "customer_code": "NORDIC-PAY", "region": "EMEA", "project_id": "PRJ-422", "confidence": 0.96},
+  {"customer_id": "CUST-1201", "customer_code": "SG-RETAIL", "region": "APAC", "project_id": "PRJ-425", "confidence": 0.95},
+  {"customer_id": "CUST-2099", "customer_code": "CONFLICT-CORP", "region": "NA", "project_id": "PRJ-499", "confidence": 0.90},
+  {"customer_id": "CUST-3050", "customer_code": "PARTIAL-CO", "region": "LATAM", "confidence": 0.88}
+]

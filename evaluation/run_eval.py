@@ -46,6 +46,9 @@ def evaluate_ticket(orch: TriageOrchestrator, ticket: dict[str, Any]) -> dict[st
         component=ticket.get("component"),
         region=ticket.get("region"),
         sub_region=ticket.get("sub_region"),
+        customer_id=ticket.get("customer_id"),
+        customer_code=ticket.get("customer_code"),
+        project_id=ticket.get("project_id"),
     )
     res = orch.run_triage_sync(ticket["ticket_text"], meta)
 
@@ -135,6 +138,22 @@ def evaluate_ticket(orch: TriageOrchestrator, ticket: dict[str, Any]) -> dict[st
             notes.append(f"Expected high-CSAT CASE-8972 to outrank low-CSAT CASE-8960, got {rc_ids}")
         else:
             notes.append("Proven high-CSAT CASE-8972 outranked low-CSAT/reopened CASE-8960")
+
+    if ticket["id"] == "DEMO-13":
+        efields = res.enrichment.get("fields", {})
+        if efields.get("source_version", {}).get("value") != "v4.1" or efields.get("region", {}).get("value") != "NA":
+            passed = False
+            notes.append("Expected chained enrichment to fill source_version=v4.1 & region=NA")
+        else:
+            notes.append("Auto-filled 5 fields via minime->c4->malachite before retrieval")
+
+    if ticket["id"] == "DEMO-14":
+        efields = res.enrichment.get("fields", {})
+        if efields.get("source_version", {}).get("status") != "conflicting":
+            passed = False
+            notes.append("Expected conflicting status on source_version for CUST-2099")
+        else:
+            notes.append("Detected c4 (v4.1) vs malachite (v4.2) conflict explicitly")
 
     # Verify grounding validator passed on all surfaced cards
     all_cards = [

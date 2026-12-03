@@ -2256,6 +2256,54 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "notes": "Zero keyword overlap with 'Chromium sandbox fontconfig'; layered query expansion retrieves BUG-3188 & PB-107 in top 3.",
             },
         },
+        {
+            "id": "DEMO-13",
+            "label": "Enhancement 4: Context Enrichment — Single customer_id auto-fills 5 fields",
+            "scenario": "Case Identity Enrichment",
+            "edge_case": "Chained Auto-Fill Across minime -> c4 -> malachite",
+            "ticket_id": "CASE-9165",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "",
+            "component": "Reporting",
+            "region": "",
+            "customer_id": "CUST-1042",
+            "ticket_text": (
+                "Reports hang on CSV export after recent update. Customer only provided customer_id."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-2401"],
+                "playbooks": ["PB-104"],
+                "resolved_cases": ["CASE-8842"],
+                "expected_alerts": [],
+                "notes": "CUST-1042 triggers chained lookup across minime -> c4 -> malachite to auto-fill customer_code=ACME-FIN, region=NA, project_id=PRJ-410, source_version=v4.1, source_url.",
+            },
+        },
+        {
+            "id": "DEMO-14",
+            "label": "Enhancement 4: Enrichment Conflict — c4 vs malachite version/region conflict",
+            "scenario": "Case Identity Enrichment Conflict",
+            "edge_case": "Conflicting Tool Values & Partial Lookup",
+            "ticket_id": "CASE-9170",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "",
+            "component": "Reporting",
+            "region": "",
+            "customer_id": "CUST-2099",
+            "ticket_text": (
+                "Export button stalls indefinitely when generating large CSV files for CONFLICT-CORP."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-2401"],
+                "playbooks": ["PB-104"],
+                "resolved_cases": ["CASE-8842"],
+                "expected_alerts": [],
+                "notes": "CUST-2099 detects conflicting source_version (v4.1 c4 vs v4.2 malachite) and region (NA vs EMEA) and surfaces both choices to TSR.",
+            },
+        },
     ]
 
 

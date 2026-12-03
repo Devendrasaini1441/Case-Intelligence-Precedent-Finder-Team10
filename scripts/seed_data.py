@@ -2206,6 +2206,56 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "notes": "Proven high-CSAT CASE-8972 (4.9★, 22 reuses, 0 reopens) must outrank low-CSAT/reopened CASE-8960 (2.4★, reopened).",
             },
         },
+        {
+            "id": "DEMO-11",
+            "label": "Enhancement 2: Zero-Overlap Gap — Wheel spins pulling spreadsheet (v4.1)",
+            "scenario": "Layered Vocabulary-Gap Bridging",
+            "edge_case": "Zero-Keyword-Overlap Symptom to Bug",
+            "ticket_id": "CASE-9155",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.1",
+            "component": "Reporting",
+            "region": "NA",
+            "sub_region": "us-east-1",
+            "ticket_text": (
+                "After yesterday's update, whenever finance tries pulling the big spreadsheet file, "
+                "the little wheel spins endlessly and nothing saves."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-2401"],
+                "playbooks": ["PB-104"],
+                "resolved_cases": ["CASE-8842"],
+                "expected_alerts": [],
+                "notes": "Zero keyword overlap with 'Thread-pool starvation in CSV serializer'; concept map + symptom enrichment + case->bug bridge retrieve BUG-2401 & PB-104 in top 3.",
+            },
+        },
+        {
+            "id": "DEMO-12",
+            "label": "Enhancement 2: Zero-Overlap Gap — Charts look like blank white boxes (v4.2)",
+            "scenario": "Layered Vocabulary-Gap Bridging",
+            "edge_case": "Zero-Keyword-Overlap UI Rendering Gap",
+            "ticket_id": "CASE-9160",
+            "severity": "Sev-3",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Reporting",
+            "region": "NA",
+            "sub_region": "us-east-1",
+            "ticket_text": (
+                "The weekly executive summary page looks broken on v4.2 — all the bar graphs "
+                "show blank white rectangles instead of numbers."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-3188"],
+                "playbooks": ["PB-107"],
+                "resolved_cases": ["CASE-8640"],
+                "expected_alerts": [],
+                "notes": "Zero keyword overlap with 'Chromium sandbox fontconfig'; layered query expansion retrieves BUG-3188 & PB-107 in top 3.",
+            },
+        },
     ]
 
 
@@ -2258,7 +2308,46 @@ REGION_OVERRIDES: dict[str, tuple[str, str]] = {
     "DEMO-08": ("APAC", "ap-south-1"),
     "DEMO-09": ("APAC", "ap-southeast-3"),
     "DEMO-10": ("EMEA", "eu-west-1"),
+    "DEMO-11": ("NA", "us-east-1"),
+    "DEMO-12": ("NA", "us-east-1"),
 }
+
+SYMPTOM_PHRASE_MAP: dict[str, list[str]] = {
+    "BUG-2401": ["wheel spins endlessly", "download freezes", "spreadsheet won't save", "reports hang on export", "pulling big file spins"],
+    "PB-104": ["wheel spins endlessly", "download freezes", "spreadsheet export hangs", "nothing saves on click"],
+    "BUG-3312": ["nightly job stops at 80%", "sync stuck forever", "timeout warning while CPU is idle"],
+    "PB-109": ["batch sync stuck at 80%", "job stalls with normal CPU and memory"],
+    "BUG-1902": ["login randomly fails after server restart", "users rejected right after deploy"],
+    "PB-072": ["token rejected after rolling restart"],
+    "BUG-3105": ["S3 backup freezes halfway", "nightly incremental job deadlocks"],
+    "PB-112": ["S3 checkpoint stuck", "incremental job won't finish"],
+    "BUG-3240": ["can't log in with SSO", "corporate login blocked behind load balancer"],
+    "PB-115": ["enterprise SSO login fails with 403", "Okta login rejected behind proxy"],
+    "BUG-3188": ["page looks broken", "blank white rectangles where charts should be", "empty chart boxes in PDF"],
+    "PB-107": ["blank white boxes instead of bar graphs", "PDF charts look empty"],
+    "BUG-3319": ["kicked out when opening a second tab", "users randomly logged out"],
+    "PB-117": ["opening two tabs logs user out"],
+    "BUG-3270": ["garbled text in Excel download", "Japanese characters broken in spreadsheet"],
+    "PB-111": ["mojibake in XLSX columns"],
+    "BUG-3362": ["wrong columns in output file", "values shifted after adding column"],
+    "PB-125": ["columns shifted after schema change"],
+}
+
+
+def apply_symptom_enrichment(filename: str, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Enhancement 2 Layer 3: Attach customer_symptom_phrases[] to bugs and playbooks."""
+    if filename not in ("bugs.json", "playbooks.json"):
+        return records
+    for rec in records:
+        rid = rec.get("id", "")
+        phrases = list(SYMPTOM_PHRASE_MAP.get(rid, []))
+        if not phrases:
+            # Generate natural customer-facing symptom phrasing from title/component
+            title = rec.get("title", "").lower()
+            comp = rec.get("component", "").lower()
+            phrases = [f"{comp} issue: {title}", f"problem with {comp}"]
+        rec["customer_symptom_phrases"] = phrases
+    return records
 
 DEFAULT_REGION_CYCLE = ["NA", "EMEA", "APAC", "LATAM"]
 
@@ -2350,6 +2439,7 @@ def seed_all() -> dict[str, int]:
         enriched = apply_region_metadata(filename, payload)
         if filename == "resolved_cases.json":
             enriched = apply_rating_metadata(enriched)
+        enriched = apply_symptom_enrichment(filename, enriched)
         path = DATA_DIR / filename
         path.write_text(json.dumps(enriched, indent=2), encoding="utf-8")
         counts[filename] = len(enriched)
@@ -2357,6 +2447,10 @@ def seed_all() -> dict[str, int]:
     feedback_path = DATA_DIR / "feedback.json"
     if not feedback_path.exists():
         feedback_path.write_text(json.dumps({"events": []}, indent=2), encoding="utf-8")
+
+    learned_path = DATA_DIR / "learned_associations.json"
+    if not learned_path.exists():
+        learned_path.write_text(json.dumps({"associations": []}, indent=2), encoding="utf-8")
 
     return counts
 

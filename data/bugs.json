@@ -21,7 +21,14 @@
     ],
     "created_at": "2026-09-14T10:15:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "wheel spins endlessly",
+      "download freezes",
+      "spreadsheet won't save",
+      "reports hang on export",
+      "pulling big file spins"
+    ]
   },
   {
     "id": "BUG-3312",
@@ -42,7 +49,12 @@
     ],
     "created_at": "2026-12-03T07:40:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "nightly job stops at 80%",
+      "sync stuck forever",
+      "timeout warning while CPU is idle"
+    ]
   },
   {
     "id": "BUG-1902",
@@ -65,7 +77,11 @@
     ],
     "created_at": "2025-11-02T14:20:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "login randomly fails after server restart",
+      "users rejected right after deploy"
+    ]
   },
   {
     "id": "BUG-3105",
@@ -89,7 +105,11 @@
     ],
     "created_at": "2026-08-19T09:00:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "S3 backup freezes halfway",
+      "nightly incremental job deadlocks"
+    ]
   },
   {
     "id": "BUG-3240",
@@ -111,7 +131,11 @@
     ],
     "created_at": "2026-10-08T16:10:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "can't log in with SSO",
+      "corporate login blocked behind load balancer"
+    ]
   },
   {
     "id": "BUG-3011",
@@ -132,7 +156,11 @@
     ],
     "created_at": "2026-06-11T11:00:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway websocket proxy drops idle connections at 60s",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3044",
@@ -153,7 +181,11 @@
     ],
     "created_at": "2026-06-24T13:30:00Z",
     "region": "APAC",
-    "sub_region": "ap-southeast-1"
+    "sub_region": "ap-southeast-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway rate limiter leaks redis lua script descriptors",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3089",
@@ -175,7 +207,11 @@
     ],
     "created_at": "2026-11-10T08:45:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway mtls crl reload causes brief 502 spike",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3120",
@@ -197,7 +233,11 @@
     ],
     "created_at": "2026-07-18T10:10:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway grpc transcoding truncates nested int64 fields",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3155",
@@ -217,7 +257,11 @@
     ],
     "created_at": "2026-09-28T15:05:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway circuit breaker stays permanently open after dns failover",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3188",
@@ -238,7 +282,12 @@
     ],
     "created_at": "2026-08-29T12:00:00Z",
     "region": "APAC",
-    "sub_region": "ap-southeast-1"
+    "sub_region": "ap-southeast-1",
+    "customer_symptom_phrases": [
+      "page looks broken",
+      "blank white rectangles where charts should be",
+      "empty chart boxes in PDF"
+    ]
   },
   {
     "id": "BUG-3204",
@@ -260,7 +309,11 @@
     ],
     "created_at": "2026-07-30T17:25:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "reporting issue: reporting pivot aggregation throws oom on multi-tenant rollup",
+      "problem with reporting"
+    ]
   },
   {
     "id": "BUG-3219",
@@ -281,7 +334,11 @@
     ],
     "created_at": "2026-11-18T09:15:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "reporting issue: scheduled email digest sends duplicate attachments",
+      "problem with reporting"
+    ]
   },
   {
     "id": "BUG-3251",
@@ -302,7 +359,11 @@
     ],
     "created_at": "2026-03-04T11:30:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "reporting issue: reporting dashboard filter dropdown truncates after 100 tenants",
+      "problem with reporting"
+    ]
   },
   {
     "id": "BUG-3270",
@@ -323,7 +384,11 @@
     ],
     "created_at": "2026-10-12T14:40:00Z",
     "region": "APAC",
-    "sub_region": "ap-southeast-1"
+    "sub_region": "ap-southeast-1",
+    "customer_symptom_phrases": [
+      "garbled text in Excel download",
+      "Japanese characters broken in spreadsheet"
+    ]
   },
   {
     "id": "BUG-3282",
@@ -345,7 +410,11 @@
     ],
     "created_at": "2026-09-09T08:20:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync kafka consumer lag spikes after partition rebalance",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "BUG-3295",
@@ -367,7 +436,11 @@
     ],
     "created_at": "2026-11-22T16:50:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync postgres cdc fails on jsonb null byte",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "BUG-3301",
@@ -388,7 +461,11 @@
     ],
     "created_at": "2026-05-15T10:05:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync backfill skips rows with identical millisecond updated_at",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "BUG-3308",
@@ -408,7 +485,11 @@
     ],
     "created_at": "2026-11-04T13:15:00Z",
     "region": "APAC",
-    "sub_region": "ap-southeast-1"
+    "sub_region": "ap-southeast-1",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync azure blob upload fails with 412 preconditionfailed",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "BUG-3319",
@@ -430,7 +511,11 @@
     ],
     "created_at": "2026-11-26T11:45:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "kicked out when opening a second tab",
+      "users randomly logged out"
+    ]
   },
   {
     "id": "BUG-3325",
@@ -451,7 +536,11 @@
     ],
     "created_at": "2026-08-30T10:00:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "auth issue: auth ldap group sync times out on nested ad circular groups",
+      "problem with auth"
+    ]
   },
   {
     "id": "BUG-3331",
@@ -472,7 +561,11 @@
     ],
     "created_at": "2026-11-29T18:20:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "auth issue: auth rbac policy cache stale across multi-region clusters",
+      "problem with auth"
+    ]
   },
   {
     "id": "BUG-3340",
@@ -493,7 +586,11 @@
     ],
     "created_at": "2026-04-12T09:50:00Z",
     "region": "APAC",
-    "sub_region": "ap-southeast-1"
+    "sub_region": "ap-southeast-1",
+    "customer_symptom_phrases": [
+      "auth issue: auth scim provisioning rejects email addresses with + aliases",
+      "problem with auth"
+    ]
   },
   {
     "id": "BUG-3348",
@@ -514,7 +611,11 @@
     ],
     "created_at": "2026-08-05T14:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway envoy route hot-reload drops active http/2 streams",
+      "problem with gateway"
+    ]
   },
   {
     "id": "BUG-3355",
@@ -535,7 +636,11 @@
     ],
     "created_at": "2026-10-20T11:10:00Z",
     "region": "NA",
-    "sub_region": "us-east-1"
+    "sub_region": "us-east-1",
+    "customer_symptom_phrases": [
+      "reporting issue: reporting snowflake connector leaks temporary warehouse sessions",
+      "problem with reporting"
+    ]
   },
   {
     "id": "BUG-3362",
@@ -555,6 +660,10 @@
     ],
     "created_at": "2026-11-12T15:30:00Z",
     "region": "EMEA",
-    "sub_region": "eu-west-1"
+    "sub_region": "eu-west-1",
+    "customer_symptom_phrases": [
+      "wrong columns in output file",
+      "values shifted after adding column"
+    ]
   }
 ]

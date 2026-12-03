@@ -301,13 +301,15 @@ class MultiSourceRetriever:
             for source_type, docs in repository.docs_by_source.items()
         }
 
-    def _build_queries(self, raw_ticket: str, signals: ExtractedSignals) -> tuple[str, str]:
-        """Construct semantic query and exact lexical query from ticket + signals."""
+    def _build_queries(
+        self, raw_ticket: str, signals: ExtractedSignals, expanded_terms: str = ""
+    ) -> tuple[str, str]:
+        """Construct semantic query and exact lexical query from ticket + signals + expansions."""
         symptom_str = " ".join(signals.symptoms)
         err_str = " ".join(signals.error_signatures)
         changes_str = " ".join(signals.recent_changes)
         semantic_query = (
-            f"{signals.normalized_technical_query}. "
+            f"{signals.normalized_technical_query}. {expanded_terms}. "
             f"Component: {signals.component}. Version: {signals.product_version}. "
             f"Symptoms: {symptom_str}. Errors: {err_str}. {raw_ticket}"
         ).strip()
@@ -319,6 +321,7 @@ class MultiSourceRetriever:
                 err_str,
                 symptom_str,
                 changes_str,
+                expanded_terms,
                 raw_ticket,
             ]
             if part
@@ -329,12 +332,13 @@ class MultiSourceRetriever:
         self,
         raw_ticket: str,
         signals: ExtractedSignals,
+        expanded_terms: str = "",
     ) -> tuple[dict[SourceType, list[RetrievedCandidate]], int]:
         """Search all four sources concurrently using asyncio.gather."""
         cfg = get_ranking_config()
         top_k = int(cfg.get("top_k_per_source", 12))
         rrf_k = int(cfg.get("rrf_k", 60))
-        semantic_query, lexical_query = self._build_queries(raw_ticket, signals)
+        semantic_query, lexical_query = self._build_queries(raw_ticket, signals, expanded_terms)
         q_vec = self.embedder.encode([semantic_query])
 
         async def _search_source(source_type: SourceType) -> tuple[SourceType, list[RetrievedCandidate]]:
@@ -362,12 +366,13 @@ class MultiSourceRetriever:
         self,
         raw_ticket: str,
         signals: ExtractedSignals,
+        expanded_terms: str = "",
     ) -> tuple[dict[SourceType, list[RetrievedCandidate]], int]:
         """Parallel ThreadPoolExecutor variant for synchronous CLI/eval execution."""
         cfg = get_ranking_config()
         top_k = int(cfg.get("top_k_per_source", 12))
         rrf_k = int(cfg.get("rrf_k", 60))
-        semantic_query, lexical_query = self._build_queries(raw_ticket, signals)
+        semantic_query, lexical_query = self._build_queries(raw_ticket, signals, expanded_terms)
         q_vec = self.embedder.encode([semantic_query])
 
         sources: list[SourceType] = ["open_cases", "bugs", "playbooks", "resolved_cases"]

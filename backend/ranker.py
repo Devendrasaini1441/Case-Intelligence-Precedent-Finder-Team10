@@ -231,6 +231,7 @@ class RankedCandidate:
     fix_reused_count: int
     reopened: bool
     quality_badge: str | None
+    bridge_sources: list[str]
     confidence: float
     confidence_label: str
     score_breakdown: ScoreBreakdown
@@ -353,6 +354,8 @@ class HybridRanker:
         cand: RetrievedCandidate,
         signals: ExtractedSignals,
         cfg: dict[str, Any],
+        bridge_map: dict[str, tuple[float, list[str]]] | None = None,
+        learned_boosts: dict[str, float] | None = None,
     ) -> RankedCandidate:
         w = cfg["weights"]
         comp_boost = (
@@ -374,6 +377,8 @@ class HybridRanker:
         )
         recency = compute_recency_score(cand)
         fb_boost = self.feedback_store.get_validity_boost(cand.doc.id, signals.component)
+        bridge_val, bridge_srcs = (bridge_map or {}).get(cand.doc.id, (0.0, []))
+        learned_val = (learned_boosts or {}).get(cand.doc.id, 0.0)
 
         ver_penalty = (
             float(cfg.get("version_mismatch_penalty", 0.35))
@@ -394,6 +399,8 @@ class HybridRanker:
             + float(w["recency"]) * recency
             + comp_boost
             + fb_boost
+            + bridge_val
+            + learned_val
             - ver_penalty
         )
 
@@ -420,6 +427,8 @@ class HybridRanker:
             recency=round(recency, 4),
             component_boost=round(comp_boost, 4),
             feedback_boost=round(fb_boost, 4),
+            bridge_boost=round(bridge_val, 4),
+            learned_boost=round(learned_val, 4),
             version_penalty=round(ver_penalty, 4),
             final_score=final_score,
         )
@@ -444,6 +453,7 @@ class HybridRanker:
             fix_reused_count=reused_cnt,
             reopened=is_reopened,
             quality_badge=q_badge,
+            bridge_sources=bridge_srcs,
             confidence=confidence,
             confidence_label=_confidence_label(confidence),
             score_breakdown=breakdown,
@@ -492,16 +502,46 @@ class HybridRanker:
             "top_bugs": top_bugs,
         }
 
+    def _build_case_bridge(
+        self,
+        retrieved: dict[SourceType, list[RetrievedCandidate]],
+        cfg: dict[str, Any],
+    ) -> dict[str, tuple[float, list[str]]]:
+        """
+        Enhancement 2 Layer 4: Propagate similarity from strong resolved_cases to their
+        linked bugs and playbooks so plain-language customer symptoms bridge to engineering IDs.
+        """
+        if not cfg.get("query_expansion_layers", {}).get("case_to_bug_bridge", True):
+            return {}
+        bridge: dict[str, tuple[float, list[str]]] = {}
+        for cand in retrieved.get("resolved_cases", [])[:5]:
+            raw = cand.doc.raw
+            if raw.get("resolution_status") not in ("confirmed_fix", "unverified_workaround"):
+                continue
+            sim = 0.6 * cand.semantic_score + 0.4 * cand.lexical_score
+            if sim < 0.35:
+                continue
+            prop = round(min(0.14, 0.18 * sim), 4)
+            for target_key in ("linked_bug", "linked_playbook"):
+                tid = raw.get(target_key)
+                if not tid:
+                    continue
+                prev_val, prev_srcs = bridge.get(tid, (0.0, []))
+                new_srcs = list(dict.fromkeys([*prev_srcs, cand.doc.id]))
+                bridge[tid] = (max(prev_val, prop), new_srcs)
+        return bridge
+
     def rank_and_guard(
         self,
         retrieved: dict[SourceType, list[RetrievedCandidate]],
         signals: ExtractedSignals,
         region_filter: str | None = None,
         same_region_only: bool = False,
-    ) -> tuple[dict[SourceType, list[RankedCandidate]], list[AlertBanner], float, bool]:
+        learned_boosts: dict[str, float] | None = None,
+    ) -> tuple[dict[SourceType, list[RankedCandidate]], list[AlertBanner], float, bool, list[str]]:
         """
-        Rank candidates per source and evaluate all 4 guardrail conditions.
-        Returns (ranked_by_source, alerts, overall_confidence, is_novel_issue).
+        Rank candidates per source and evaluate all guardrail conditions.
+        Returns (ranked_by_source, alerts, overall_confidence, is_novel_issue, bridge_links).
         """
         cfg = get_ranking_config()
         guard = cfg["guardrails"]
@@ -510,6 +550,12 @@ class HybridRanker:
         active_thresh = float(guard.get("active_incident_threshold", 0.52))
         novel_thresh = float(guard.get("novel_issue_confidence_threshold", 0.44))
 
+        bridge_map = self._build_case_bridge(retrieved, cfg)
+        bridge_notes = [
+            f"{tid} via {', '.join(srcs)}"
+            for tid, (_, srcs) in bridge_map.items()
+        ]
+
         ranked: dict[SourceType, list[RankedCandidate]] = {}
         eff_region = (region_filter or "").strip().upper()
         if eff_region == "ALL":
@@ -517,7 +563,12 @@ class HybridRanker:
         target_reg = eff_region or (signals.region or "").strip().upper()
 
         for src, cands in retrieved.items():
-            scored = [self._score_candidate(c, signals, cfg) for c in cands]
+            scored = [
+                self._score_candidate(
+                    c, signals, cfg, bridge_map=bridge_map, learned_boosts=learned_boosts
+                )
+                for c in cands
+            ]
             # Filter out totally irrelevant noise (except keep top diagnostic playbooks available)
             filtered = [
                 sc
@@ -615,7 +666,7 @@ class HybridRanker:
                     details={"missing_info": signals.missing_info},
                 )
             )
-            return ranked, alerts, overall_confidence, True
+            return ranked, alerts, overall_confidence, True, bridge_notes
 
         # Guardrail 1: Concurrent / Emerging Incident detection
         matching_open = [
@@ -756,4 +807,4 @@ class HybridRanker:
                 )
             )
 
-        return ranked, alerts, overall_confidence, False
+        return ranked, alerts, overall_confidence, False, bridge_notes

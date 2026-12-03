@@ -60,17 +60,21 @@ def _build_semantic_text(source_type: SourceType, rec: dict[str, Any]) -> str:
             f"TSR notes: {rec.get('notes', '')}"
         )
     if source_type == "bugs":
+        symptoms_txt = " ".join(rec.get("customer_symptom_phrases", []))
         return (
             f"{rec.get('title', '')}. {rec.get('technical_title', '')}. "
             f"Component: {rec.get('component', '')}. "
+            f"Customer symptoms: {symptoms_txt}. "
             f"Root cause: {rec.get('root_cause', '')} "
             f"Workaround: {rec.get('workaround', '')}"
         )
     # playbooks
     steps_txt = " ".join(rec.get("steps", []))
+    symptoms_txt = " ".join(rec.get("customer_symptom_phrases", []))
     return (
         f"{rec.get('title', '')}. Type: {rec.get('type', '')}. "
         f"Component: {rec.get('component', '')}. "
+        f"Customer symptoms: {symptoms_txt}. "
         f"Prerequisites: {rec.get('prerequisites', '')}. "
         f"Steps: {steps_txt}"
     )
@@ -103,6 +107,7 @@ def _build_lexical_text(source_type: SourceType, rec: dict[str, Any]) -> str:
     elif source_type == "bugs":
         parts.extend([
             rec.get("technical_title", ""),
+            " ".join(rec.get("customer_symptom_phrases", [])),
             rec.get("root_cause", ""),
             rec.get("workaround", ""),
             rec.get("fixed_in_version") or "",
@@ -110,6 +115,7 @@ def _build_lexical_text(source_type: SourceType, rec: dict[str, Any]) -> str:
     elif source_type == "playbooks":
         parts.extend([
             " ".join(rec.get("applicable_versions", [])),
+            " ".join(rec.get("customer_symptom_phrases", [])),
             " ".join(rec.get("steps", [])),
             " ".join(rec.get("verification_steps", [])),
         ])

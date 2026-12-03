@@ -64,5 +64,13 @@
     "feedback_confirmed_boost_per_vote": 0.05,
     "feedback_max_boost": 0.15
   },
+  "query_expansion_layers": {
+    "rule_normalization": true,
+    "concept_map": true,
+    "index_symptom_enrichment": true,
+    "case_to_bug_bridge": true,
+    "llm_rewrite": true,
+    "learned_expansions": true
+  },
   "triage_time_saved_assumption_minutes": 18
 }

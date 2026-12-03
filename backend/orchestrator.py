@@ -17,22 +17,22 @@ from backend.models import (
     TriageResults,
     TriageTimings,
 )
+from backend.query_expander import QueryExpander
 from backend.ranker import HybridRanker
 from backend.retriever import MultiSourceRetriever
+from backend.signal_extractor import SignalExtractor
 from backend.synthesizer import GroundedSynthesizer
 
 
 class TriageOrchestrator:
-    """Coordinates Signal Extraction -> Multi-Source Retrieval -> Ranking & Guardrails -> Synthesis."""
+    """Coordinates Signal Extraction -> Query Expansion -> Parallel Retrieval -> Ranking & Guardrails -> Synthesis."""
 
     def __init__(self) -> None:
         self.repository = KnowledgeRepository()
         self.llm_client = LLMClient()
         self.feedback_store = FeedbackStore()
-        self.signal_extractor = SignalExtractorRef = None
-        from backend.signal_extractor import SignalExtractor
-
         self.signal_extractor = SignalExtractor(self.llm_client)
+        self.query_expander = QueryExpander(self.llm_client)
         self.retriever = MultiSourceRetriever(self.repository)
         self.ranker = HybridRanker(self.repository, self.feedback_store)
         self.synthesizer = GroundedSynthesizer(self.llm_client)
@@ -51,6 +51,7 @@ class TriageOrchestrator:
         t_rank: float,
         mode_used: str,
         t_start: float,
+        expansion_debug: list[dict] | None = None,
     ) -> TriageResponse:
         t3 = time.perf_counter()
         cards_by_source = self.synthesizer.synthesize_cards(ranked_by_source, signals)
@@ -78,6 +79,7 @@ class TriageOrchestrator:
             sources_searched=4,
             est_triage_time_saved_minutes=saved_mins,
             region_hotspots=self.ranker.compute_region_hotspots(signals.region),
+            query_expansion_debug=expansion_debug or [],
             timings=TriageTimings(
                 signal_extraction_ms=round(t_extract, 2),
                 retrieval_ms=round(t_retrieve, 2),
@@ -105,17 +107,43 @@ class TriageOrchestrator:
             mode_used = self.llm_client.active_mode
         else:
             signals, mode_used = self.signal_extractor.extract(ticket, metadata)
+        exp = self.query_expander.expand(ticket, signals)
         t_extract = (time.perf_counter() - t0) * 1000.0
 
         t1 = time.perf_counter()
-        retrieved, scanned = await self.retriever.retrieve_all(ticket, signals)
+        retrieved, scanned = await self.retriever.retrieve_all(
+            ticket, signals, expanded_terms=exp["expanded_query"]
+        )
         t_retrieve = (time.perf_counter() - t1) * 1000.0
 
         t2 = time.perf_counter()
-        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(
-            retrieved, signals, region_filter=region_filter, same_region_only=same_region_only
+        ranked, alerts, overall_conf, is_novel, bridge_notes = self.ranker.rank_and_guard(
+            retrieved,
+            signals,
+            region_filter=region_filter,
+            same_region_only=same_region_only,
+            learned_boosts=exp["learned_boosts"],
         )
         t_rank = (time.perf_counter() - t2) * 1000.0
+
+        debug_trace = [
+            *exp["layers_trace"],
+            {
+                "layer": "3. Index Symptom Enrichment",
+                "enabled": True,
+                "contributed": ["customer_symptom_phrases[] indexed on bugs & playbooks"],
+            },
+            {
+                "layer": "4. Case -> Bug/Playbook Bridge",
+                "enabled": True,
+                "contributed": bridge_notes[:6],
+            },
+            {
+                "layer": "7. Embedding Backend",
+                "enabled": True,
+                "contributed": [self.retriever.embedder.name],
+            },
+        ]
 
         return self._build_response(
             ticket_id=metadata.case_id,
@@ -130,6 +158,7 @@ class TriageOrchestrator:
             t_rank=t_rank,
             mode_used=mode_used,
             t_start=t_start,
+            expansion_debug=debug_trace,
         )
 
     def run_triage_sync(
@@ -149,17 +178,43 @@ class TriageOrchestrator:
             mode_used = self.llm_client.active_mode
         else:
             signals, mode_used = self.signal_extractor.extract(ticket, metadata)
+        exp = self.query_expander.expand(ticket, signals)
         t_extract = (time.perf_counter() - t0) * 1000.0
 
         t1 = time.perf_counter()
-        retrieved, scanned = self.retriever.retrieve_all_sync(ticket, signals)
+        retrieved, scanned = self.retriever.retrieve_all_sync(
+            ticket, signals, expanded_terms=exp["expanded_query"]
+        )
         t_retrieve = (time.perf_counter() - t1) * 1000.0
 
         t2 = time.perf_counter()
-        ranked, alerts, overall_conf, is_novel = self.ranker.rank_and_guard(
-            retrieved, signals, region_filter=region_filter, same_region_only=same_region_only
+        ranked, alerts, overall_conf, is_novel, bridge_notes = self.ranker.rank_and_guard(
+            retrieved,
+            signals,
+            region_filter=region_filter,
+            same_region_only=same_region_only,
+            learned_boosts=exp["learned_boosts"],
         )
         t_rank = (time.perf_counter() - t2) * 1000.0
+
+        debug_trace = [
+            *exp["layers_trace"],
+            {
+                "layer": "3. Index Symptom Enrichment",
+                "enabled": True,
+                "contributed": ["customer_symptom_phrases[] indexed on bugs & playbooks"],
+            },
+            {
+                "layer": "4. Case -> Bug/Playbook Bridge",
+                "enabled": True,
+                "contributed": bridge_notes[:6],
+            },
+            {
+                "layer": "7. Embedding Backend",
+                "enabled": True,
+                "contributed": [self.retriever.embedder.name],
+            },
+        ]
 
         return self._build_response(
             ticket_id=metadata.case_id,
@@ -174,4 +229,5 @@ class TriageOrchestrator:
             t_rank=t_rank,
             mode_used=mode_used,
             t_start=t_start,
+            expansion_debug=debug_trace,
         )

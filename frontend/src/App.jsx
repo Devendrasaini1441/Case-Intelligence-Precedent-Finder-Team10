@@ -49,6 +49,7 @@ export default function App() {
   const [feedbackState, setFeedbackState] = useState({})
   const [drawerRecord, setDrawerRecord] = useState(null)
   const [draftReply, setDraftReply] = useState(null)
+  const [showHowMatched, setShowHowMatched] = useState(false)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode)
@@ -466,6 +467,46 @@ export default function App() {
                   </div>
                 )}
               </div>
+
+              {/* Enhancement 2: Layered Vocabulary-Gap "How We Matched" Debug Expander */}
+              {triageResult.query_expansion_debug && triageResult.query_expansion_debug.length > 0 && (
+                <div className="mb-4 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                  <button
+                    type="button"
+                    onClick={() => setShowHowMatched(!showHowMatched)}
+                    className="flex w-full items-center justify-between px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    <span>How We Matched — Layered Vocabulary-Gap Debug ({triageResult.query_expansion_debug.length} layers)</span>
+                    <span className="text-[11px] font-normal text-indigo-600 dark:text-indigo-400">
+                      {showHowMatched ? 'Hide layers' : 'Inspect layers'}
+                    </span>
+                  </button>
+                  {showHowMatched && (
+                    <div className="grid grid-cols-1 gap-2 border-t border-slate-100 p-3 text-[11px] dark:border-slate-800 sm:grid-cols-2">
+                      {triageResult.query_expansion_debug.map((item, i) => (
+                        <div key={i} className="rounded-lg border border-slate-100 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+                          <div className="flex items-center justify-between font-semibold text-slate-800 dark:text-slate-200">
+                            <span>{item.layer}</span>
+                            <span className={item.enabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}>
+                              {item.enabled ? 'active' : 'skipped'}
+                            </span>
+                          </div>
+                          {item.matched_phrases && item.matched_phrases.length > 0 && (
+                            <div className="mt-1 text-slate-500">
+                              Phrases: <span className="font-mono">{item.matched_phrases.join(', ')}</span>
+                            </div>
+                          )}
+                          <div className="mt-1 font-mono text-[10px] text-slate-600 dark:text-slate-400">
+                            {item.contributed && item.contributed.length > 0
+                              ? item.contributed.join(' · ')
+                              : 'No extra terms added'}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Confidence Header + Category Tabs */}
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">

@@ -93,6 +93,10 @@ async def triage(req: TriageRequest) -> TriageResponse:
 @app.post("/api/feedback")
 def submit_feedback(req: FeedbackRequest) -> dict[str, Any]:
     event = orchestrator.feedback_store.record(req)
+    if req.action == "confirmed_fix" and req.query_text:
+        orchestrator.query_expander.learned_store.record_association(
+            req.query_text, req.item_id, req.component
+        )
     new_boost = orchestrator.feedback_store.get_validity_boost(
         req.item_id, req.component
     )

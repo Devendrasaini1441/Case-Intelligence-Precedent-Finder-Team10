@@ -29,7 +29,13 @@
     "rollback_notes": "Revert reporting.csv.async_streaming=false and reporting.csv.pool_size=8, then restart nexus-reporting-worker.",
     "created_at": "2026-09-15T12:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "wheel spins endlessly",
+      "download freezes",
+      "spreadsheet export hangs",
+      "nothing saves on click"
+    ]
   },
   {
     "id": "PB-109",
@@ -59,7 +65,11 @@
     "rollback_notes": "Reset batch_worker.max_db_connections=32 and reload nexus-gateway-worker if DB connection limits are approached.",
     "created_at": "2026-12-03T08:10:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "batch sync stuck at 80%",
+      "job stalls with normal CPU and memory"
+    ]
   },
   {
     "id": "PB-072",
@@ -91,7 +101,10 @@
     "rollback_notes": "Remove --legacy-hs256-fallback and set auth.jwt.disable_nbf_validation=false once NTP is healthy.",
     "created_at": "2025-11-05T09:30:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "token rejected after rolling restart"
+    ]
   },
   {
     "id": "PB-112",
@@ -122,7 +135,11 @@
     "rollback_notes": "Reset batch.checkpoint.lock_ordering=default and restart nexus-batch-sync.",
     "created_at": "2026-08-20T10:45:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "S3 checkpoint stuck",
+      "incremental job won't finish"
+    ]
   },
   {
     "id": "PB-115",
@@ -153,7 +170,11 @@
     "rollback_notes": "Set auth.saml.trust_forwarded_proto=false and reload nexus-auth.",
     "created_at": "2026-10-09T11:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "enterprise SSO login fails with 403",
+      "Okta login rejected behind proxy"
+    ]
   },
   {
     "id": "PB-120",
@@ -188,7 +209,11 @@
     "rollback_notes": "Read-only collection; remove temporary files in /tmp after uploading.",
     "created_at": "2026-10-01T08:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: diagnostic bundle & thread dump collection for gateway incidents",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-118",
@@ -223,7 +248,11 @@
     "rollback_notes": "Auth trace auto-expires after 10 minutes; zero persistent config changes.",
     "created_at": "2026-10-05T09:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "auth issue: diagnostic trace capture for auth, oidc & federation failures",
+      "problem with auth"
+    ]
   },
   {
     "id": "PB-121",
@@ -257,7 +286,11 @@
     "rollback_notes": "Read-only operation.",
     "created_at": "2026-10-07T10:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "reporting issue: diagnostic telemetry & heap snapshot for reporting timeouts",
+      "problem with reporting"
+    ]
   },
   {
     "id": "PB-122",
@@ -291,7 +324,11 @@
     "rollback_notes": "Read-only operation.",
     "created_at": "2026-10-08T10:30:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "batch sync issue: diagnostic pipeline & checkpoint state capture for batch sync",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "PB-101",
@@ -320,7 +357,11 @@
     "rollback_notes": "Revert heartbeat_interval_ms to 0.",
     "created_at": "2026-06-12T09:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway websocket idle keepalive tuning",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-102",
@@ -350,7 +391,11 @@
     "rollback_notes": "Set ratelimit.use_static_lua_bundle=false.",
     "created_at": "2026-06-25T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway rate limiter redis static lua bundle recovery",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-103",
@@ -381,7 +426,11 @@
     "rollback_notes": "Restore mtls.crl_refresh_minutes=15.",
     "created_at": "2026-11-11T10:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "gateway issue: mitigating gateway mtls crl refresh 502 spikes",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-105",
@@ -412,7 +461,11 @@
     "rollback_notes": "Remove header policy.",
     "created_at": "2026-07-19T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway http/2 grpc transcoder int64 precision workaround",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-106",
@@ -439,7 +492,11 @@
     "rollback_notes": "Remove ttl override.",
     "created_at": "2026-09-29T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway dns failover circuit breaker reset",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-107",
@@ -468,7 +525,11 @@
     "rollback_notes": "Set server_svg_raster=false.",
     "created_at": "2026-08-30T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "blank white boxes instead of bar graphs",
+      "PDF charts look empty"
+    ]
   },
   {
     "id": "PB-108",
@@ -499,7 +560,11 @@
     "rollback_notes": "Revert spill_threshold_mb.",
     "created_at": "2026-08-01T10:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "reporting issue: reporting olap pivot spill-to-disk configuration",
+      "problem with reporting"
+    ]
   },
   {
     "id": "PB-110",
@@ -528,7 +593,11 @@
     "rollback_notes": "Set lock_ttl_seconds=60.",
     "created_at": "2026-11-19T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "reporting issue: reporting scheduler cron lock ttl extension",
+      "problem with reporting"
+    ]
   },
   {
     "id": "PB-111",
@@ -557,7 +626,10 @@
     "rollback_notes": "Set force_utf8_shared_strings=false.",
     "created_at": "2026-10-13T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "mojibake in XLSX columns"
+    ]
   },
   {
     "id": "PB-113",
@@ -589,7 +661,11 @@
     "rollback_notes": "Restore max_poll_records=500.",
     "created_at": "2026-09-10T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync kafka rebalance lag mitigation",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "PB-114",
@@ -620,7 +696,11 @@
     "rollback_notes": "Disable strip_nul_bytes transform.",
     "created_at": "2026-11-23T10:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync cdc strip nul bytes transform",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "PB-116",
@@ -647,7 +727,11 @@
     "rollback_notes": "Restore parallel_block_uploads=4 after upgrading to v4.3.",
     "created_at": "2026-11-05T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "batch sync issue: batch sync azure blob 412 serial block upload mitigation",
+      "problem with batch sync"
+    ]
   },
   {
     "id": "PB-117",
@@ -678,7 +762,10 @@
     "rollback_notes": "Set refresh_grace_window_ms=0.",
     "created_at": "2026-11-27T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "opening two tabs logs user out"
+    ]
   },
   {
     "id": "PB-119",
@@ -707,7 +794,11 @@
     "rollback_notes": "Restore default LDAP depth.",
     "created_at": "2026-09-01T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "auth issue: auth ldap nested group cycle guard",
+      "problem with auth"
+    ]
   },
   {
     "id": "PB-123",
@@ -735,7 +826,11 @@
     "rollback_notes": "Restore local_cache_ttl_seconds=300.",
     "created_at": "2026-11-30T10:00:00Z",
     "region": "LATAM",
-    "sub_region": "sa-east-1"
+    "sub_region": "sa-east-1",
+    "customer_symptom_phrases": [
+      "auth issue: auth rbac cache ttl reduction for multi-region consistency",
+      "problem with auth"
+    ]
   },
   {
     "id": "PB-124",
@@ -764,7 +859,11 @@
     "rollback_notes": "Set drain_grace_seconds=0.",
     "created_at": "2026-08-06T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway envoy route drain grace period",
+      "problem with gateway"
+    ]
   },
   {
     "id": "PB-125",
@@ -791,7 +890,10 @@
     "rollback_notes": "Set bind_by_name=false.",
     "created_at": "2026-11-13T10:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "columns shifted after schema change"
+    ]
   },
   {
     "id": "PB-126",
@@ -822,6 +924,10 @@
     "rollback_notes": "Stop tcpdump and delete pcap after upload.",
     "created_at": "2026-12-01T14:00:00Z",
     "region": "GLOBAL",
-    "sub_region": "global"
+    "sub_region": "global",
+    "customer_symptom_phrases": [
+      "gateway issue: gateway tls handshake & alpn diagnostic capture",
+      "problem with gateway"
+    ]
   }
 ]

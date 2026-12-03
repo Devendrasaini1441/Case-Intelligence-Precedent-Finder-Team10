@@ -67,6 +67,8 @@ class ScoreBreakdown(BaseModel):
     recency: float
     component_boost: float = 0.0
     feedback_boost: float = 0.0
+    bridge_boost: float = 0.0
+    learned_boost: float = 0.0
     version_penalty: float = 0.0
     final_score: float
 
@@ -140,6 +142,7 @@ class TriageResponse(BaseModel):
     sources_searched: int = 4
     est_triage_time_saved_minutes: int
     region_hotspots: dict[str, Any] = Field(default_factory=dict)
+    query_expansion_debug: list[dict[str, Any]] = Field(default_factory=list)
     timings: TriageTimings
     llm_mode: str
 

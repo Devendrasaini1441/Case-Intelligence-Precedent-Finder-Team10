@@ -286,5 +286,61 @@
       "expected_alerts": [],
       "notes": "Proven high-CSAT CASE-8972 (4.9\u2605, 22 reuses, 0 reopens) must outrank low-CSAT/reopened CASE-8960 (2.4\u2605, reopened)."
     }
+  },
+  {
+    "id": "DEMO-11",
+    "label": "Enhancement 2: Zero-Overlap Gap \u2014 Wheel spins pulling spreadsheet (v4.1)",
+    "scenario": "Layered Vocabulary-Gap Bridging",
+    "edge_case": "Zero-Keyword-Overlap Symptom to Bug",
+    "ticket_id": "CASE-9155",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.1",
+    "component": "Reporting",
+    "region": "NA",
+    "sub_region": "us-east-1",
+    "ticket_text": "After yesterday's update, whenever finance tries pulling the big spreadsheet file, the little wheel spins endlessly and nothing saves.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842"
+      ],
+      "expected_alerts": [],
+      "notes": "Zero keyword overlap with 'Thread-pool starvation in CSV serializer'; concept map + symptom enrichment + case->bug bridge retrieve BUG-2401 & PB-104 in top 3."
+    }
+  },
+  {
+    "id": "DEMO-12",
+    "label": "Enhancement 2: Zero-Overlap Gap \u2014 Charts look like blank white boxes (v4.2)",
+    "scenario": "Layered Vocabulary-Gap Bridging",
+    "edge_case": "Zero-Keyword-Overlap UI Rendering Gap",
+    "ticket_id": "CASE-9160",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Reporting",
+    "region": "NA",
+    "sub_region": "us-east-1",
+    "ticket_text": "The weekly executive summary page looks broken on v4.2 \u2014 all the bar graphs show blank white rectangles instead of numbers.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3188"
+      ],
+      "playbooks": [
+        "PB-107"
+      ],
+      "resolved_cases": [
+        "CASE-8640"
+      ],
+      "expected_alerts": [],
+      "notes": "Zero keyword overlap with 'Chromium sandbox fontconfig'; layered query expansion retrieves BUG-3188 & PB-107 in top 3."
+    }
   }
 ]

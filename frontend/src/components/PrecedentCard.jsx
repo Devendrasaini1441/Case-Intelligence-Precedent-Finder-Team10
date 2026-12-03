@@ -374,6 +374,8 @@ export default function PrecedentCard({
           {card.source_type === 'open_cases' && <ScoreBar label="Recency" value={sb.recency} />}
           {sb.component_boost > 0 && <ScoreBar label="Component Boost" value={sb.component_boost} />}
           {sb.feedback_boost > 0 && <ScoreBar label="Feedback Boost" value={sb.feedback_boost} />}
+          {sb.bridge_boost > 0 && <ScoreBar label="Case->Bug Bridge" value={sb.bridge_boost} />}
+          {sb.learned_boost > 0 && <ScoreBar label="Learned Boost" value={sb.learned_boost} />}
           {sb.version_penalty > 0 && <ScoreBar label="Version Penalty" value={sb.version_penalty} negative />}
           <div className="flex justify-between border-t border-slate-200 pt-1 text-[11px] font-bold text-slate-800 dark:border-slate-800 dark:text-slate-200">
             <span>Final Hybrid Score</span>

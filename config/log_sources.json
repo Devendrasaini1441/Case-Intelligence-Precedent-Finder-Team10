@@ -1,0 +1,17 @@
+{
+  "default_window_before_minutes": 30,
+  "default_window_after_minutes": 120,
+  "low_confidence_window_before_minutes": 120,
+  "low_confidence_window_after_minutes": 240,
+  "discrepancy_flag_minutes": 30,
+  "category_to_log_sources": {
+    "PARSING_ERROR": ["parsing_logs"],
+    "PERMISSION_ERROR": ["permission_logs"],
+    "UI_BROKEN": ["ui_logs"],
+    "AUTHENTICATION_ISSUE": ["auth_logs"],
+    "PLAYBOOK_FAILURE": ["playbook_logs"],
+    "REMOTE_AGENT_NOT_WORKING": ["remote_agent_logs"],
+    "OTHER": ["parsing_logs", "auth_logs"]
+  },
+  "log_backend_mode": "mock"
+}

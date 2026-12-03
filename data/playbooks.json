@@ -698,8 +698,9 @@
     "region": "LATAM",
     "sub_region": "sa-east-1",
     "customer_symptom_phrases": [
-      "batch sync issue: batch sync cdc strip nul bytes transform",
-      "problem with batch sync"
+      "JSONB malformed decode failure",
+      "JSONB_NUL_BYTE_DECODE_ERR",
+      "Postgres CDC JSONB fails"
     ]
   },
   {

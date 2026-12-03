@@ -11,6 +11,7 @@ from backend.enrichment import EnrichmentService, mask_sensitive_fields
 from backend.feedback_store import FeedbackStore
 from backend.ingestion import KnowledgeRepository
 from backend.llm_client import LLMClient
+from backend.log_connector import LogCorrelationService
 from backend.models import (
     ExtractedSignals,
     TicketMetadata,
@@ -23,6 +24,7 @@ from backend.ranker import HybridRanker
 from backend.retriever import MultiSourceRetriever
 from backend.signal_extractor import SignalExtractor
 from backend.synthesizer import GroundedSynthesizer
+from backend.time_category import extract_issue_timestamps
 
 
 class TriageOrchestrator:
@@ -34,6 +36,7 @@ class TriageOrchestrator:
         self.feedback_store = FeedbackStore()
         self.signal_extractor = SignalExtractor(self.llm_client)
         self.enrichment_service = EnrichmentService()
+        self.log_service = LogCorrelationService()
         self.query_expander = QueryExpander(self.llm_client)
         self.retriever = MultiSourceRetriever(self.repository)
         self.ranker = HybridRanker(self.repository, self.feedback_store)
@@ -55,6 +58,7 @@ class TriageOrchestrator:
         t_start: float,
         expansion_debug: list[dict] | None = None,
         enrichment_data: dict | None = None,
+        log_correlation: dict | None = None,
     ) -> TriageResponse:
         t3 = time.perf_counter()
         cards_by_source = self.synthesizer.synthesize_cards(ranked_by_source, signals)
@@ -84,6 +88,7 @@ class TriageOrchestrator:
             region_hotspots=self.ranker.compute_region_hotspots(signals.region),
             query_expansion_debug=expansion_debug or [],
             enrichment=enrichment_data or {},
+            log_correlation=log_correlation or {},
             timings=TriageTimings(
                 signal_extraction_ms=round(t_extract, 2),
                 retrieval_ms=round(t_retrieve, 2),
@@ -133,6 +138,13 @@ class TriageOrchestrator:
         if signals_override is not None:
             signals = signals_override
             mode_used = self.llm_client.active_mode
+            if signals.issue_started_at_utc:
+                ts_info = extract_issue_timestamps(
+                    ticket,
+                    ticket_created_at=metadata.created_at,
+                    explicit_start_utc=signals.issue_started_at_utc,
+                )
+                signals.log_search_window_utc = ts_info["log_search_window_utc"]
         else:
             signals, mode_used = self.signal_extractor.extract(masked_ticket, enriched_meta)
 
@@ -147,8 +159,24 @@ class TriageOrchestrator:
             if q not in signals.missing_info:
                 signals.missing_info.append(q)
 
+        # Enhancement 5C: Retrieve & correlate logs within UTC window
+        log_correlation = self.log_service.correlate(
+            primary_category=signals.primary_category,
+            issue_started_at_utc=signals.issue_started_at_utc,
+            log_search_window_utc=signals.log_search_window_utc,
+            customer_id=None,  # mock logs keyed by region/component/timestamp
+            project_id=None,
+            region=signals.region or None,
+        )
+
+        # Feed extracted log signatures/messages back into query expansion
         exp = self.query_expander.expand(ticket, signals)
-        return signals, mode_used, exp, enrichment_data
+        if log_correlation.get("found"):
+            log_sigs = log_correlation.get("extracted_error_signatures", [])
+            log_msgs = " ".join(s.get("sample_message", "") for s in log_correlation.get("signatures", [])[:2])
+            exp["expanded_query"] = f"{exp['expanded_query']} {' '.join(log_sigs)} {log_msgs}".strip()
+
+        return signals, mode_used, exp, enrichment_data, log_correlation
 
     async def run_triage(
         self,
@@ -162,7 +190,7 @@ class TriageOrchestrator:
         t_start = time.perf_counter()
 
         t0 = time.perf_counter()
-        signals, mode_used, exp, enrichment_data = self._prepare_signals_with_enrichment(
+        signals, mode_used, exp, enrichment_data, log_correlation = self._prepare_signals_with_enrichment(
             ticket, metadata, signals_override
         )
         t_extract = (time.perf_counter() - t0) * 1000.0
@@ -180,6 +208,7 @@ class TriageOrchestrator:
             region_filter=region_filter,
             same_region_only=same_region_only,
             learned_boosts=exp["learned_boosts"],
+            log_correlation=log_correlation,
         )
         t_rank = (time.perf_counter() - t2) * 1000.0
 
@@ -217,6 +246,7 @@ class TriageOrchestrator:
             t_start=t_start,
             expansion_debug=debug_trace,
             enrichment_data=enrichment_data,
+            log_correlation=log_correlation,
         )
 
     def run_triage_sync(
@@ -231,7 +261,7 @@ class TriageOrchestrator:
         t_start = time.perf_counter()
 
         t0 = time.perf_counter()
-        signals, mode_used, exp, enrichment_data = self._prepare_signals_with_enrichment(
+        signals, mode_used, exp, enrichment_data, log_correlation = self._prepare_signals_with_enrichment(
             ticket, metadata, signals_override
         )
         t_extract = (time.perf_counter() - t0) * 1000.0
@@ -249,6 +279,7 @@ class TriageOrchestrator:
             region_filter=region_filter,
             same_region_only=same_region_only,
             learned_boosts=exp["learned_boosts"],
+            log_correlation=log_correlation,
         )
         t_rank = (time.perf_counter() - t2) * 1000.0
 
@@ -286,4 +317,5 @@ class TriageOrchestrator:
             t_start=t_start,
             expansion_debug=debug_trace,
             enrichment_data=enrichment_data,
+            log_correlation=log_correlation,
         )

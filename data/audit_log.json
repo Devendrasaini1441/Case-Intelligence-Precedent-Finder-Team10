@@ -293,6 +293,1781 @@
       "resolved_fields": [],
       "latency_ms": 0.32,
       "timestamp": "2026-12-03T07:28:22.980633+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:49.384750+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T21:20:00Z",
+        "end_utc": "2026-12-03T03:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:33:49.442157+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:49.497809+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:49.584009+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:49.646819+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:49.696649+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:49.751121+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:49.805246+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:49.877641+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:49.947708+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:50.017567+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.113243+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.49,
+      "timestamp": "2026-12-03T07:33:50.182888+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.44,
+      "timestamp": "2026-12-03T07:33:50.182888+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.88,
+      "timestamp": "2026-12-03T07:33:50.192202+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.198677+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.45,
+      "timestamp": "2026-12-03T07:33:50.295308+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.32,
+      "timestamp": "2026-12-03T07:33:50.297393+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.7,
+      "timestamp": "2026-12-03T07:33:50.303699+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.317053+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T09:00:00Z",
+        "end_utc": "2026-12-03T11:30:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:33:50.409650+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:45:00Z",
+        "end_utc": "2026-12-03T10:15:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.520455+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:15:00Z",
+        "end_utc": "2026-12-03T09:45:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.624871+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T11:00:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.720829+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "playbook_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:33:50.827200+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:50:00Z",
+        "end_utc": "2026-12-03T11:20:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:50.921630+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:33:51.018767+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T14:30:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:33:51.105095+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:32.925263+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T21:20:00Z",
+        "end_utc": "2026-12-03T03:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:34:32.995848+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:33.072859+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:33.130460+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.178492+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.238009+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.286719+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.344888+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:33.398237+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.464470+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:33.523506+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.609144+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.75,
+      "timestamp": "2026-12-03T07:34:33.690502+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.59,
+      "timestamp": "2026-12-03T07:34:33.692593+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.47,
+      "timestamp": "2026-12-03T07:34:33.696434+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.700383+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.59,
+      "timestamp": "2026-12-03T07:34:33.778520+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.83,
+      "timestamp": "2026-12-03T07:34:33.783150+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.54,
+      "timestamp": "2026-12-03T07:34:33.788238+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.791753+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T09:00:00Z",
+        "end_utc": "2026-12-03T11:30:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:34:33.849521+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:45:00Z",
+        "end_utc": "2026-12-03T10:15:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.910770+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:15:00Z",
+        "end_utc": "2026-12-03T09:45:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:33.988082+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T11:00:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:34.101081+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "playbook_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:34:34.200935+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:50:00Z",
+        "end_utc": "2026-12-03T11:20:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:34.292013+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:34.328186+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T14:30:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:34:34.398911+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:34:50.027340+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:15.105644+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T21:20:00Z",
+        "end_utc": "2026-12-03T03:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:15.145453+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:15.195675+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:15.244431+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.278885+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.329363+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.362222+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.412537+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:15.464857+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.540811+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:15.603446+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.662862+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.68,
+      "timestamp": "2026-12-03T07:35:15.729427+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.58,
+      "timestamp": "2026-12-03T07:35:15.729427+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.42,
+      "timestamp": "2026-12-03T07:35:15.729427+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.746261+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.74,
+      "timestamp": "2026-12-03T07:35:15.780652+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.75,
+      "timestamp": "2026-12-03T07:35:15.791941+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.78,
+      "timestamp": "2026-12-03T07:35:15.796422+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.803420+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T09:00:00Z",
+        "end_utc": "2026-12-03T11:30:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:15.845967+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:45:00Z",
+        "end_utc": "2026-12-03T10:15:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.900055+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:15:00Z",
+        "end_utc": "2026-12-03T09:45:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:15.962655+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T11:00:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:16.017750+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "playbook_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:16.064847+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:50:00Z",
+        "end_utc": "2026-12-03T11:20:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:16.124632+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:16.178685+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T14:30:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:16.232324+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:36.464938+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T21:20:00Z",
+        "end_utc": "2026-12-03T03:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:36.560036+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:36.634769+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:36.701837+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:36.760022+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:36.806444+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:36.870102+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:36.914849+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:36.974848+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.018096+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:37.064669+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.122895+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.57,
+      "timestamp": "2026-12-03T07:35:37.180456+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.34,
+      "timestamp": "2026-12-03T07:35:37.184404+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.41,
+      "timestamp": "2026-12-03T07:35:37.188419+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.196895+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "minime",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_code",
+        "customer_id",
+        "region",
+        "project_id"
+      ],
+      "latency_ms": 0.6,
+      "timestamp": "2026-12-03T07:35:37.265238+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "c4",
+      "input_keys": [
+        "customer_id",
+        "region"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "customer_id",
+        "customer_code",
+        "project_id",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.39,
+      "timestamp": "2026-12-03T07:35:37.268750+00:00"
+    },
+    {
+      "type": "enrichment_call",
+      "tool": "malachite",
+      "input_keys": [
+        "customer_id",
+        "region",
+        "customer_code",
+        "source_version",
+        "project_id"
+      ],
+      "outcome": "hit",
+      "resolved_fields": [
+        "project_id",
+        "source_url",
+        "source_version",
+        "region"
+      ],
+      "latency_ms": 0.46,
+      "timestamp": "2026-12-03T07:35:37.268750+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.280131+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T09:00:00Z",
+        "end_utc": "2026-12-03T11:30:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:37.326000+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "permission_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:45:00Z",
+        "end_utc": "2026-12-03T10:15:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.379713+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "ui_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:15:00Z",
+        "end_utc": "2026-12-03T09:45:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.432331+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "auth_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T11:00:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "EMEA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.493869+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "playbook_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-02T09:20:00Z",
+        "end_utc": "2026-12-02T15:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 1,
+      "timestamp": "2026-12-03T07:35:37.533533+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:50:00Z",
+        "end_utc": "2026-12-03T11:20:00Z",
+        "widened": false
+      },
+      "customer_id_present": false,
+      "region": "APAC",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.590271+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "remote_agent_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T07:20:00Z",
+        "end_utc": "2026-12-03T13:20:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "LATAM",
+      "lines_returned": 0,
+      "timestamp": "2026-12-03T07:35:37.632098+00:00"
+    },
+    {
+      "type": "log_query",
+      "sources": [
+        "parsing_logs"
+      ],
+      "window": {
+        "start_utc": "2026-12-03T08:30:00Z",
+        "end_utc": "2026-12-03T14:30:00Z",
+        "widened": true
+      },
+      "customer_id_present": false,
+      "region": "NA",
+      "lines_returned": 2,
+      "timestamp": "2026-12-03T07:35:37.716546+00:00"
     }
   ]
 }

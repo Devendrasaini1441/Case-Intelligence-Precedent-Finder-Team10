@@ -1,0 +1,34 @@
+[
+  {
+    "event_id": "CHG-401",
+    "timestamp_utc": "2026-12-02T23:05:00Z",
+    "region": "EMEA",
+    "component": "Batch Sync",
+    "event_type": "upgrade",
+    "summary": "Upgraded EMEA Gateway & Batch Worker nodes to NexusCore v4.2"
+  },
+  {
+    "event_id": "CHG-402",
+    "timestamp_utc": "2026-12-03T08:50:00Z",
+    "region": "EMEA",
+    "component": "Auth",
+    "event_type": "config_change",
+    "summary": "Cut over EMEA Auth ingress behind TLS-terminating L7 reverse proxy"
+  },
+  {
+    "event_id": "CHG-403",
+    "timestamp_utc": "2026-12-03T09:10:00Z",
+    "region": "APAC",
+    "component": "Gateway",
+    "event_type": "feature_flag",
+    "summary": "Enabled HTTP/3 ingress on APAC Gateway edge listeners"
+  },
+  {
+    "event_id": "CHG-404",
+    "timestamp_utc": "2026-12-03T08:40:00Z",
+    "region": "NA",
+    "component": "Reporting",
+    "event_type": "traffic_spike",
+    "summary": "Finance month-end batch report export wave started in NA"
+  }
+]

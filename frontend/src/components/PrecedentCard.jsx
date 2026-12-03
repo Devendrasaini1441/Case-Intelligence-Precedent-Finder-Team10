@@ -373,6 +373,8 @@ export default function PrecedentCard({
           <ScoreBar label="Region Match" value={sb.region_alignment || 0} />
           {card.source_type === 'open_cases' && <ScoreBar label="Recency" value={sb.recency} />}
           {sb.component_boost > 0 && <ScoreBar label="Component Boost" value={sb.component_boost} />}
+          {sb.category_boost > 0 && <ScoreBar label="Category Boost" value={sb.category_boost} />}
+          {sb.log_signature_boost > 0 && <ScoreBar label="Log Signature" value={sb.log_signature_boost} />}
           {sb.feedback_boost > 0 && <ScoreBar label="Feedback Boost" value={sb.feedback_boost} />}
           {sb.bridge_boost > 0 && <ScoreBar label="Case->Bug Bridge" value={sb.bridge_boost} />}
           {sb.learned_boost > 0 && <ScoreBar label="Learned Boost" value={sb.learned_boost} />}

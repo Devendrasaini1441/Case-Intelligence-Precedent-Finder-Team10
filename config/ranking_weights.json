@@ -19,6 +19,8 @@
     "note": "Rating/quality NEVER overrides version mismatch or unverified status; it only re-orders among valid candidates."
   },
   "component_match_boost": 0.08,
+  "category_match_boost": 0.05,
+  "log_signature_boost": 0.14,
   "rrf_k": 60,
   "top_k_per_source": 12,
   "top_n_returned": 5,

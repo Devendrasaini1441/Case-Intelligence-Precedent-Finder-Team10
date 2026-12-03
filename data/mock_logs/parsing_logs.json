@@ -1,0 +1,42 @@
+[
+  {
+    "log_id": "LOG-PAR-001",
+    "timestamp_utc": "2026-12-03T08:45:00Z",
+    "severity": "ERROR",
+    "component": "Reporting",
+    "region": "NA",
+    "trace_id": "tr-csv-8801",
+    "error_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+    "message": "CsvExportSerializer pool exhausted (8/8 threads blocked > 60000ms) for large tabular CSV export"
+  },
+  {
+    "log_id": "LOG-PAR-002",
+    "timestamp_utc": "2026-12-03T08:51:12Z",
+    "severity": "ERROR",
+    "component": "Reporting",
+    "region": "NA",
+    "trace_id": "tr-csv-8804",
+    "error_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+    "message": "HTTP 504 Gateway Timeout waiting on CsvExportSerializer future for user ops@acme.example"
+  },
+  {
+    "log_id": "LOG-PAR-003",
+    "timestamp_utc": "2026-12-03T09:27:10Z",
+    "severity": "ERROR",
+    "component": "Batch Sync",
+    "region": "EMEA",
+    "trace_id": "tr-cdc-9102",
+    "error_signature": "JSONB_NUL_BYTE_DECODE_ERR",
+    "message": "PgOutput logical replication decoder failed on unescaped \\u0000 byte in JSONB column"
+  },
+  {
+    "log_id": "LOG-PAR-004",
+    "timestamp_utc": "2026-12-02T23:17:00Z",
+    "severity": "ERROR",
+    "component": "Batch Sync",
+    "region": "EMEA",
+    "trace_id": "tr-bat-7712",
+    "error_signature": "ERR_SYNC_TIMEOUT_804",
+    "message": "ConnectionPoolExhausted at 80% commit barrier in v4.2 async batch worker (32/32 DB leases busy)"
+  }
+]

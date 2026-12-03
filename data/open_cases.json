@@ -139,7 +139,7 @@
     "severity": "Sev-3",
     "linked_bug": "BUG-3331",
     "customer_description": "RBAC role updates in US-East do not reach EU-West auth nodes immediately.",
-    "notes": "Payload >64KB; matches BUG-3331.",
+    "notes": "Payload >64KB; matches BUG-3331 (RBAC_ACL_CACHE_STALE_403, 403 access denied for newly granted admins in EMEA).",
     "region": "APAC",
     "sub_region": "ap-southeast-1"
   },

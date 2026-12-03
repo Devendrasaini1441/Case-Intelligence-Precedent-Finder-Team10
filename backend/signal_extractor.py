@@ -14,6 +14,7 @@ from typing import Any
 
 from backend.llm_client import LLMClient
 from backend.models import ExtractedSignals, TicketMetadata
+from backend.time_category import classify_issue_categories, extract_issue_timestamps
 
 VERSION_RE = re.compile(r"\b(?:v|version\s*)?([34]\.\d+(?:\.\d+)?)\b", re.IGNORECASE)
 ERROR_CODE_RE = re.compile(
@@ -290,6 +291,12 @@ class SignalExtractor:
                             sub_region = m_sub.group(1)
                     break
 
+        ts_info = extract_issue_timestamps(raw_ticket, ticket_created_at=metadata.created_at)
+        categories, primary_cat = classify_issue_categories(raw_ticket, component=component)
+        extra_missing = list(payload.get("missing_info") or [])
+        if ts_info.get("missing_timestamp_prompt"):
+            extra_missing.append(ts_info["missing_timestamp_prompt"])
+
         signals = ExtractedSignals(
             component=component,
             product_version=version,
@@ -301,10 +308,18 @@ class SignalExtractor:
             recent_changes=list(payload.get("recent_changes") or []),
             resource_state=str(payload.get("resource_state") or "unknown"),
             severity=metadata.severity or str(payload.get("severity") or "Sev-3"),
-            missing_info=list(payload.get("missing_info") or []),
+            missing_info=list(dict.fromkeys(extra_missing)),
             normalized_technical_query=str(
                 payload.get("normalized_technical_query")
                 or _build_normalized_technical_query(cleaned, component, version, symptoms, merged_errors)
             ),
+            issue_started_at_utc=ts_info["issue_started_at_utc"],
+            issue_ended_at_utc=ts_info["issue_ended_at_utc"],
+            timezone_assumed=ts_info["timezone_assumed"],
+            timestamp_confidence=ts_info["timestamp_confidence"],
+            timestamp_raw_phrase=ts_info["timestamp_raw_phrase"],
+            log_search_window_utc=ts_info["log_search_window_utc"],
+            issue_categories=categories,
+            primary_category=primary_cat,
         )
         return signals, mode_used

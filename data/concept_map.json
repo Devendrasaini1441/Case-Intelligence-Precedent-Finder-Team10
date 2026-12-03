@@ -40,7 +40,7 @@
     {"phrase": "disconnects", "terms": ["keepalive reap timer", "heartbeat_interval_ms", "WebSocket"], "category": "REMOTE_AGENT_NOT_WORKING"},
     {"phrase": "agent offline", "terms": ["heartbeat lost", "remote agent disconnected", "registration failed"], "category": "REMOTE_AGENT_NOT_WORKING"},
     {"phrase": "no heartbeat", "terms": ["heartbeat lost", "remote agent timeout", "keepalive"], "category": "REMOTE_AGENT_NOT_WORKING"},
-    {"phrase": "registration failed", "terms": ["remote agent registration", "certificate handshake", "TLS"], "category": "REMOTE_AGENT_NOT_WORKING"},
+    {"phrase": "registration failed", "terms": ["remote agent enrollment", "agent registration", "heartbeat lost"], "category": "REMOTE_AGENT_NOT_WORKING"},
     {"phrase": "playbook failed", "terms": ["playbook step failed", "non-zero exit code", "missing prerequisite"], "category": "PLAYBOOK_FAILURE"},
     {"phrase": "script error", "terms": ["playbook non-zero exit code", "command timeout", "prerequisite missing"], "category": "PLAYBOOK_FAILURE"},
     {"phrase": "command failed", "terms": ["playbook failure", "exit code", "rollback"], "category": "PLAYBOOK_FAILURE"},

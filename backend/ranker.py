@@ -232,6 +232,7 @@ class RankedCandidate:
     reopened: bool
     quality_badge: str | None
     bridge_sources: list[str]
+    log_matched_note: str | None
     confidence: float
     confidence_label: str
     score_breakdown: ScoreBreakdown
@@ -356,6 +357,7 @@ class HybridRanker:
         cfg: dict[str, Any],
         bridge_map: dict[str, tuple[float, list[str]]] | None = None,
         learned_boosts: dict[str, float] | None = None,
+        log_correlation: dict[str, Any] | None = None,
     ) -> RankedCandidate:
         w = cfg["weights"]
         comp_boost = (
@@ -364,6 +366,38 @@ class HybridRanker:
             and cand.doc.component.lower() == signals.component.lower()
             else 0.0
         )
+
+        # Category boost (Enhancement 5B)
+        cat_boost = 0.0
+        p_cat = signals.primary_category
+        if p_cat and p_cat != "OTHER":
+            cat_comp_map = {
+                "PARSING_ERROR": ("Reporting", "Batch Sync"),
+                "PERMISSION_ERROR": ("Auth", "Gateway"),
+                "UI_BROKEN": ("Reporting", "Gateway"),
+                "AUTHENTICATION_ISSUE": ("Auth",),
+                "PLAYBOOK_FAILURE": ("Reporting", "Batch Sync", "Gateway", "Auth"),
+                "REMOTE_AGENT_NOT_WORKING": ("Gateway",),
+            }
+            if cand.doc.component in cat_comp_map.get(p_cat, ()):
+                cat_boost = float(cfg.get("category_match_boost", 0.05))
+
+        # Log signature boost (Enhancement 5C)
+        log_boost = 0.0
+        log_note: str | None = None
+        if log_correlation and log_correlation.get("found"):
+            doc_lex_low = cand.doc.lexical_text.lower()
+            for sig_entry in log_correlation.get("signatures", []):
+                sig_txt = str(sig_entry.get("signature", "")).lower()
+                sig_parts = [p for p in sig_txt.split("_") if len(p) >= 4]
+                if sig_txt and (
+                    sig_txt in doc_lex_low
+                    or (len(sig_parts) >= 2 and sum(1 for p in sig_parts if p in doc_lex_low) >= 2)
+                ):
+                    log_boost = float(cfg.get("log_signature_boost", 0.14))
+                    ts_short = str(sig_entry.get("first_seen_utc", ""))[11:16]
+                    log_note = f"matched via log signature {sig_entry['signature']} at {ts_short} UTC"
+                    break
 
         ver_compat, ver_align, ver_warning = assess_version_compatibility(
             signals.product_version, cand
@@ -398,6 +432,8 @@ class HybridRanker:
             + float(w.get("region", 0.07)) * reg_score
             + float(w["recency"]) * recency
             + comp_boost
+            + cat_boost
+            + log_boost
             + fb_boost
             + bridge_val
             + learned_val
@@ -412,8 +448,8 @@ class HybridRanker:
                 raw_score *= 0.48
 
         # Cap low-relevance noise
-        if base_relevance < 0.16:
-            raw_score = min(raw_score, 0.32)
+        if base_relevance < 0.22:
+            raw_score = min(raw_score, 0.34)
 
         final_score = round(max(0.0, min(1.0, raw_score)), 4)
 
@@ -426,6 +462,8 @@ class HybridRanker:
             region_alignment=round(reg_score, 4),
             recency=round(recency, 4),
             component_boost=round(comp_boost, 4),
+            category_boost=round(cat_boost, 4),
+            log_signature_boost=round(log_boost, 4),
             feedback_boost=round(fb_boost, 4),
             bridge_boost=round(bridge_val, 4),
             learned_boost=round(learned_val, 4),
@@ -454,6 +492,7 @@ class HybridRanker:
             reopened=is_reopened,
             quality_badge=q_badge,
             bridge_sources=bridge_srcs,
+            log_matched_note=log_note,
             confidence=confidence,
             confidence_label=_confidence_label(confidence),
             score_breakdown=breakdown,
@@ -538,6 +577,7 @@ class HybridRanker:
         region_filter: str | None = None,
         same_region_only: bool = False,
         learned_boosts: dict[str, float] | None = None,
+        log_correlation: dict[str, Any] | None = None,
     ) -> tuple[dict[SourceType, list[RankedCandidate]], list[AlertBanner], float, bool, list[str]]:
         """
         Rank candidates per source and evaluate all guardrail conditions.
@@ -565,7 +605,12 @@ class HybridRanker:
         for src, cands in retrieved.items():
             scored = [
                 self._score_candidate(
-                    c, signals, cfg, bridge_map=bridge_map, learned_boosts=learned_boosts
+                    c,
+                    signals,
+                    cfg,
+                    bridge_map=bridge_map,
+                    learned_boosts=learned_boosts,
+                    log_correlation=log_correlation,
                 )
                 for c in cands
             ]
@@ -600,9 +645,10 @@ class HybridRanker:
             for item in ranked[src]:
                 if item.is_diagnostic_playbook:
                     continue
-                # A version-mismatched historical hit still proves a known topic, unless its text match was weak
+                text_sim = 0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score
+                if text_sim < 0.28:
+                    continue
                 if item.version_compatibility == "mismatch":
-                    text_sim = 0.5 * item.candidate.semantic_score + 0.5 * item.candidate.lexical_score
                     non_diag_scores.append(text_sim)
                 else:
                     non_diag_scores.append(item.confidence)
@@ -630,9 +676,12 @@ class HybridRanker:
                 for rc in ranked["playbooks"]
                 if rc.is_diagnostic_playbook
             ]
-            # Ensure at least the best component-matched diagnostic playbooks are included from repository
-            if not diag_playbooks:
+            # Ensure top component-matched diagnostic playbooks are included from repository
+            seen_diag = {p.candidate.doc.id for p in diag_playbooks}
+            if len(diag_playbooks) < 3:
                 for doc in self.repository.docs_by_source["playbooks"]:
+                    if doc.id in seen_diag:
+                        continue
                     if doc.raw.get("type") == "diagnostic" and (
                         signals.component == "Unknown"
                         or doc.component.lower() == signals.component.lower()
@@ -645,6 +694,7 @@ class HybridRanker:
                             matched_terms=[doc.component.lower(), "diagnostic"],
                         )
                         diag_playbooks.append(self._score_candidate(dummy, signals, cfg))
+                        seen_diag.add(doc.id)
 
             diag_playbooks.sort(key=lambda s: s.score_breakdown.final_score, reverse=True)
             ranked["playbooks"] = diag_playbooks[:3]

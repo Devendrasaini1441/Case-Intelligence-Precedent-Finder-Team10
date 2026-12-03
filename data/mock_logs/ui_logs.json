@@ -1,0 +1,22 @@
+[
+  {
+    "log_id": "LOG-UI-001",
+    "timestamp_utc": "2026-12-03T07:42:18Z",
+    "severity": "ERROR",
+    "component": "Reporting",
+    "region": "NA",
+    "trace_id": "tr-ui-3101",
+    "error_signature": "SVG_FONTCONFIG_RENDER_ERR",
+    "message": "Fontconfig error: Cannot load default config; Chromium SVG canvas bounding-box returned 0px width"
+  },
+  {
+    "log_id": "LOG-UI-002",
+    "timestamp_utc": "2026-12-03T07:46:02Z",
+    "severity": "ERROR",
+    "component": "Reporting",
+    "region": "NA",
+    "trace_id": "tr-ui-3108",
+    "error_signature": "SVG_FONTCONFIG_RENDER_ERR",
+    "message": "PDF chart asset render returned empty rectangle on v4.2 headless renderer"
+  }
+]

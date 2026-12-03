@@ -438,8 +438,9 @@
     "region": "NA",
     "sub_region": "us-east-1",
     "customer_symptom_phrases": [
-      "batch sync issue: batch sync postgres cdc fails on jsonb null byte",
-      "problem with batch sync"
+      "JSONB malformed decode failure",
+      "JSONB_NUL_BYTE_DECODE_ERR",
+      "CDC stops on nul byte"
     ]
   },
   {
@@ -563,8 +564,9 @@
     "region": "EMEA",
     "sub_region": "eu-west-1",
     "customer_symptom_phrases": [
-      "auth issue: auth rbac policy cache stale across multi-region clusters",
-      "problem with auth"
+      "admin permissions missing 403 access denied",
+      "RBAC_ACL_CACHE_STALE_403",
+      "permissions take 5 minutes"
     ]
   },
   {

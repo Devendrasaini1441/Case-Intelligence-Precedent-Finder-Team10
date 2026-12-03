@@ -25,6 +25,7 @@ class TicketMetadata(BaseModel):
     project_id: str | None = None
     source_url: str | None = None
     source_version: str | None = None
+    created_at: str | None = None
 
 
 class ExtractedSignals(BaseModel):
@@ -40,6 +41,14 @@ class ExtractedSignals(BaseModel):
     severity: str = "Sev-3"
     missing_info: list[str] = Field(default_factory=list)
     normalized_technical_query: str = ""
+    issue_started_at_utc: str = ""
+    issue_ended_at_utc: str | None = None
+    timezone_assumed: bool = False
+    timestamp_confidence: float = 0.5
+    timestamp_raw_phrase: str = ""
+    log_search_window_utc: dict[str, Any] = Field(default_factory=dict)
+    issue_categories: list[dict[str, Any]] = Field(default_factory=list)
+    primary_category: str = "OTHER"
 
 
 class TriageRequest(BaseModel):
@@ -71,6 +80,8 @@ class ScoreBreakdown(BaseModel):
     region_alignment: float = 0.0
     recency: float
     component_boost: float = 0.0
+    category_boost: float = 0.0
+    log_signature_boost: float = 0.0
     feedback_boost: float = 0.0
     bridge_boost: float = 0.0
     learned_boost: float = 0.0
@@ -149,6 +160,7 @@ class TriageResponse(BaseModel):
     region_hotspots: dict[str, Any] = Field(default_factory=dict)
     query_expansion_debug: list[dict[str, Any]] = Field(default_factory=list)
     enrichment: dict[str, Any] = Field(default_factory=dict)
+    log_correlation: dict[str, Any] = Field(default_factory=dict)
     timings: TriageTimings
     llm_mode: str
 

@@ -1,0 +1,22 @@
+[
+  {
+    "log_id": "LOG-AGT-001",
+    "timestamp_utc": "2026-12-03T09:16:05Z",
+    "severity": "ERROR",
+    "component": "Gateway",
+    "region": "APAC",
+    "trace_id": "tr-agt-6001",
+    "error_signature": "ERR_TLS_ALPN_RESET",
+    "message": "Remote agent heartbeat lost after ERR_TLS_ALPN_RESET during HTTP/3 ingress TLS handshake"
+  },
+  {
+    "log_id": "LOG-AGT-002",
+    "timestamp_utc": "2026-12-03T09:21:40Z",
+    "severity": "WARN",
+    "component": "Gateway",
+    "region": "APAC",
+    "trace_id": "tr-agt-6004",
+    "error_signature": "ERR_TLS_ALPN_RESET",
+    "message": "Gateway edge agent disconnected: ALPN protocol negotiation reset"
+  }
+]

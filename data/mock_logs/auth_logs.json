@@ -1,0 +1,22 @@
+[
+  {
+    "log_id": "LOG-AUT-001",
+    "timestamp_utc": "2026-12-03T08:57:11Z",
+    "severity": "ERROR",
+    "component": "Auth",
+    "region": "EMEA",
+    "trace_id": "tr-saml-5102",
+    "error_signature": "ERR_SAML_AUDIENCE_403",
+    "message": "ERR_SAML_AUDIENCE_403: Expected http://internal-auth vs https://sso.example.com (Bearer eyJhbGciOiJFZERTQSJ9.demo_secret)"
+  },
+  {
+    "log_id": "LOG-AUT-002",
+    "timestamp_utc": "2026-12-03T09:02:45Z",
+    "severity": "ERROR",
+    "component": "Auth",
+    "region": "EMEA",
+    "trace_id": "tr-saml-5110",
+    "error_signature": "ERR_SAML_AUDIENCE_403",
+    "message": "SAML AssertionConsumerService rejected login for alice@euro-bank.example behind reverse proxy"
+  }
+]

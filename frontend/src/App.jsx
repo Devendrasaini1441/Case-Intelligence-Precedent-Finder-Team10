@@ -17,6 +17,7 @@ import IntakePanel from './components/IntakePanel.jsx'
 import CaseContextPanel from './components/CaseContextPanel.jsx'
 import SignalChips from './components/SignalChips.jsx'
 import AlertBanners from './components/AlertBanners.jsx'
+import LogEvidenceCard from './components/LogEvidenceCard.jsx'
 import PrecedentCard from './components/PrecedentCard.jsx'
 import RecordDrawer from './components/RecordDrawer.jsx'
 import DraftReplyModal from './components/DraftReplyModal.jsx'
@@ -426,6 +427,8 @@ export default function App() {
                 onLinkDuplicate={handleLinkDuplicate}
                 onFlagGap={handleFlagGap}
               />
+
+              <LogEvidenceCard logCorrelation={triageResult.log_correlation} />
 
               {/* Region Filter Bar + 7-Day Region Hotspot Mini-Panel */}
               <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-12">

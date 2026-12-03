@@ -146,6 +146,8 @@ def _mock_synthesize(ranked: RankedCandidate, signals: ExtractedSignals) -> dict
         sig_parts.append(f"adjacent region ({doc.region} near {signals.region})")
     if ranked.bridge_sources:
         sig_parts.append(f"matched via {', '.join(ranked.bridge_sources)}")
+    if ranked.log_matched_note:
+        sig_parts.append(ranked.log_matched_note)
     sig_desc = ", ".join(sig_parts) if sig_parts else f"semantic/lexical overlap on [{matched_list}]"
 
     if src == "open_cases":

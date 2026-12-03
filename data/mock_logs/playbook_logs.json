@@ -1,0 +1,12 @@
+[
+  {
+    "log_id": "LOG-PB-001",
+    "timestamp_utc": "2026-12-02T11:15:20Z",
+    "severity": "ERROR",
+    "component": "Reporting",
+    "region": "NA",
+    "trace_id": "tr-pb-2001",
+    "error_signature": "PB_STEP_EXIT_127",
+    "message": "Playbook command failed with non-zero exit code 127: nexusctl path missing prerequisite"
+  }
+]

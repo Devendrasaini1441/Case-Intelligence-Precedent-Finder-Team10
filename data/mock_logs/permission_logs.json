@@ -1,0 +1,22 @@
+[
+  {
+    "log_id": "LOG-PRM-001",
+    "timestamp_utc": "2026-12-03T08:12:04Z",
+    "severity": "WARN",
+    "component": "Auth",
+    "region": "EMEA",
+    "trace_id": "tr-acl-4401",
+    "error_signature": "RBAC_ACL_CACHE_STALE_403",
+    "message": "HTTP 403 Forbidden: RBAC policy delta >64KB skipped Redis Pub/Sub invalidation; stale ACL cache served"
+  },
+  {
+    "log_id": "LOG-PRM-002",
+    "timestamp_utc": "2026-12-03T08:16:30Z",
+    "severity": "WARN",
+    "component": "Auth",
+    "region": "EMEA",
+    "trace_id": "tr-acl-4409",
+    "error_signature": "RBAC_ACL_CACHE_STALE_403",
+    "message": "AccessDenied on /api/v2/admin/roles for token=secret_rbac_991 due to stale local_cache_ttl"
+  }
+]

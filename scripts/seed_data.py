@@ -1133,7 +1133,7 @@ def build_open_cases() -> list[dict[str, Any]]:
             "severity": "Sev-3",
             "linked_bug": "BUG-3331",
             "customer_description": "RBAC role updates in US-East do not reach EU-West auth nodes immediately.",
-            "notes": "Payload >64KB; matches BUG-3331.",
+            "notes": "Payload >64KB; matches BUG-3331 (RBAC_ACL_CACHE_STALE_403, 403 access denied for newly granted admins in EMEA).",
         },
         {
             "id": "CASE-8991",
@@ -2304,6 +2304,220 @@ def build_demo_tickets() -> list[dict[str, Any]]:
                 "notes": "CUST-2099 detects conflicting source_version (v4.1 c4 vs v4.2 malachite) and region (NA vs EMEA) and surfaces both choices to TSR.",
             },
         },
+        {
+            "id": "DEMO-15",
+            "label": "Enhancement 5: Category PARSING_ERROR + Log Signature Boost",
+            "scenario": "Timestamp & Log Correlation",
+            "edge_case": "Category PARSING_ERROR + Log Signature Feedback",
+            "ticket_id": "CASE-9175",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Batch Sync",
+            "region": "EMEA",
+            "issue_started": "2026-12-03 09:30 UTC",
+            "expected_category": "PARSING_ERROR",
+            "expected_log_signature": "JSONB_NUL_BYTE_DECODE_ERR",
+            "ticket_text": (
+                "Starting at 2026-12-03 09:30 UTC on v4.2, our Postgres CDC JSONB decoder "
+                "started failing to parse malformed records in Batch Sync."
+            ),
+            "expected_results": {
+                "active_cases": ["CASE-9034"],
+                "bugs": ["BUG-3295"],
+                "playbooks": ["PB-114"],
+                "resolved_cases": [],
+                "expected_alerts": [],
+                "notes": "Classifies PARSING_ERROR, pulls parsing_logs around 09:30 UTC, finds JSONB_NUL_BYTE_DECODE_ERR, feeds signature back to boost BUG-3295 & PB-114.",
+            },
+        },
+        {
+            "id": "DEMO-16",
+            "label": "Enhancement 5: Category PERMISSION_ERROR (RBAC 403)",
+            "scenario": "Timestamp & Log Correlation",
+            "edge_case": "Category PERMISSION_ERROR + Log Correlation",
+            "ticket_id": "CASE-9180",
+            "severity": "Sev-3",
+            "product": PRODUCT_NAME,
+            "version": "v4.3",
+            "component": "Auth",
+            "region": "EMEA",
+            "issue_started": "2026-12-03 08:15 UTC",
+            "expected_category": "PERMISSION_ERROR",
+            "expected_log_signature": "RBAC_ACL_CACHE_STALE_403",
+            "ticket_text": (
+                "At 2026-12-03 08:15 UTC, newly promoted admins in EMEA get HTTP 403 access denied "
+                "and missing permissions on Auth RBAC checks."
+            ),
+            "expected_results": {
+                "active_cases": ["CASE-9061"],
+                "bugs": ["BUG-3331"],
+                "playbooks": [],
+                "resolved_cases": [],
+                "expected_alerts": ["ACTIVE_INCIDENT"],
+                "notes": "Classifies PERMISSION_ERROR, correlates permission_logs RBAC_ACL_CACHE_STALE_403 at 08:12 UTC with BUG-3331 & CASE-9061.",
+            },
+        },
+        {
+            "id": "DEMO-17",
+            "label": "Enhancement 5: Category UI_BROKEN (Blank Charts / SVG)",
+            "scenario": "Timestamp & Log Correlation",
+            "edge_case": "Category UI_BROKEN + Log Correlation",
+            "ticket_id": "CASE-9185",
+            "severity": "Sev-3",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Reporting",
+            "region": "NA",
+            "issue_started": "2026-12-03 07:45 UTC",
+            "expected_category": "UI_BROKEN",
+            "expected_log_signature": "SVG_FONTCONFIG_RENDER_ERR",
+            "ticket_text": (
+                "Since 2026-12-03 07:45 UTC, the Reporting dashboard UI looks broken and PDF "
+                "charts render as blank white boxes on v4.2."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-3188"],
+                "playbooks": ["PB-107"],
+                "resolved_cases": ["CASE-8640"],
+                "expected_alerts": [],
+                "notes": "Classifies UI_BROKEN, correlates ui_logs SVG_FONTCONFIG_RENDER_ERR at 07:42 UTC.",
+            },
+        },
+        {
+            "id": "DEMO-18",
+            "label": "Enhancement 5: Non-UTC Timestamp (14:30 IST -> 09:00 UTC) + Auth Logs",
+            "scenario": "Non-UTC Timezone Conversion",
+            "edge_case": "Non-UTC IST -> UTC + AUTHENTICATION_ISSUE",
+            "ticket_id": "CASE-9190",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Auth",
+            "region": "EMEA",
+            "issue_started": "2026-12-03 14:30 IST",
+            "expected_category": "AUTHENTICATION_ISSUE",
+            "expected_log_signature": "ERR_SAML_AUDIENCE_403",
+            "ticket_text": (
+                "Issue started 2026-12-03 14:30 IST behind our HTTPS reverse proxy on v4.2: "
+                "enterprise SSO login fails with ERR_SAML_AUDIENCE_403."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-3240"],
+                "playbooks": ["PB-115"],
+                "resolved_cases": ["CASE-8972"],
+                "expected_alerts": [],
+                "notes": "Converts 14:30 IST -> 09:00:00Z UTC, queries auth_logs, redacts Bearer token/email, correlates ERR_SAML_AUDIENCE_403.",
+            },
+        },
+        {
+            "id": "DEMO-19",
+            "label": "Enhancement 5: Relative Time ('yesterday's upgrade') + PLAYBOOK_FAILURE",
+            "scenario": "Relative Timestamp & Playbook Logs",
+            "edge_case": "Relative Time + PLAYBOOK_FAILURE",
+            "ticket_id": "CASE-9195",
+            "severity": "Sev-3",
+            "product": PRODUCT_NAME,
+            "version": "v4.1",
+            "component": "Reporting",
+            "region": "NA",
+            "issue_started": "yesterday's upgrade",
+            "expected_category": "PLAYBOOK_FAILURE",
+            "expected_log_signature": "PB_STEP_EXIT_127",
+            "ticket_text": (
+                "Since yesterday's upgrade on v4.1, running the playbook command failed with "
+                "script error non-zero exit code during nexusctl step."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": [],
+                "playbooks": ["PB-104"],
+                "resolved_cases": [],
+                "expected_alerts": [],
+                "notes": "Parses relative phrase 'yesterday', queries playbook_logs, surfaces PB_STEP_EXIT_127.",
+            },
+        },
+        {
+            "id": "DEMO-20",
+            "label": "Enhancement 5: Remote Agent Disconnected ('2 hours ago') + Agent Logs",
+            "scenario": "Relative Time & Remote Agent Logs",
+            "edge_case": "Category REMOTE_AGENT_NOT_WORKING + 2h ago",
+            "ticket_id": "CASE-9200",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.2",
+            "component": "Gateway",
+            "region": "APAC",
+            "issue_started": "2 hours ago",
+            "expected_category": "REMOTE_AGENT_NOT_WORKING",
+            "expected_log_signature": "ERR_TLS_ALPN_RESET",
+            "ticket_text": (
+                "Remote agent heartbeat lost and clients hit ERR_TLS_ALPN_RESET starting 2 hours ago "
+                "on our APAC v4.2 Gateway."
+            ),
+            "expected_results": {
+                "active_cases": ["CASE-9097"],
+                "bugs": [],
+                "playbooks": ["PB-126"],
+                "resolved_cases": [],
+                "expected_alerts": ["ACTIVE_INCIDENT"],
+                "notes": "Parses '2 hours ago' -> 09:20 UTC, queries remote_agent_logs, finds ERR_TLS_ALPN_RESET.",
+            },
+        },
+        {
+            "id": "DEMO-21",
+            "label": "Enhancement 5: Missing Timestamp + Zero Logs Guardrail",
+            "scenario": "Missing Timestamp & No Logs Found",
+            "edge_case": "No Timestamp + Empty Log Window Guardrail",
+            "ticket_id": "CASE-9205",
+            "severity": "Sev-3",
+            "product": PRODUCT_NAME,
+            "version": "v4.3",
+            "component": "Gateway",
+            "region": "LATAM",
+            "issue_started": "",
+            "expected_category": "REMOTE_AGENT_NOT_WORKING",
+            "expected_log_signature": None,
+            "ticket_text": (
+                "Remote agent TPM enclave registration failed with ERR_AGENT_TPM_777 in LATAM on v4.3."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": [],
+                "playbooks": ["PB-120"],
+                "resolved_cases": [],
+                "expected_alerts": ["NOVEL_ISSUE"],
+                "notes": "No timestamp in ticket -> adds missing-info prompt for timestamp+timezone, queries LATAM logs (none found) and refuses to infer cause.",
+            },
+        },
+        {
+            "id": "DEMO-22",
+            "label": "Enhancement 5: Logs Contradict Stated Start Time (105m discrepancy)",
+            "scenario": "Log vs Customer Time Contradiction",
+            "edge_case": "Logs Contradict Customer Start Time",
+            "ticket_id": "CASE-9210",
+            "severity": "Sev-2",
+            "product": PRODUCT_NAME,
+            "version": "v4.1",
+            "component": "Reporting",
+            "region": "NA",
+            "issue_started": "around 2026-12-03 10:30 UTC",
+            "expected_category": "PARSING_ERROR",
+            "expected_log_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+            "ticket_text": (
+                "Customer reports CSV export freeze started around 2026-12-03 10:30 UTC on v4.1."
+            ),
+            "expected_results": {
+                "active_cases": [],
+                "bugs": ["BUG-2401"],
+                "playbooks": ["PB-104"],
+                "resolved_cases": ["CASE-8842"],
+                "expected_alerts": [],
+                "notes": "Logs show CsvExportSerializer_POOL_EXHAUSTED began at 08:45 UTC (105 min before stated 10:30 UTC), flagging time discrepancy explicitly.",
+            },
+        },
     ]
 
 
@@ -2358,6 +2572,16 @@ REGION_OVERRIDES: dict[str, tuple[str, str]] = {
     "DEMO-10": ("EMEA", "eu-west-1"),
     "DEMO-11": ("NA", "us-east-1"),
     "DEMO-12": ("NA", "us-east-1"),
+    "DEMO-13": ("NA", "us-east-1"),
+    "DEMO-14": ("NA", "us-east-1"),
+    "DEMO-15": ("EMEA", "eu-west-1"),
+    "DEMO-16": ("EMEA", "eu-west-1"),
+    "DEMO-17": ("NA", "us-east-1"),
+    "DEMO-18": ("EMEA", "eu-west-1"),
+    "DEMO-19": ("NA", "us-east-1"),
+    "DEMO-20": ("APAC", "ap-south-1"),
+    "DEMO-21": ("LATAM", "sa-east-1"),
+    "DEMO-22": ("NA", "us-east-1"),
 }
 
 SYMPTOM_PHRASE_MAP: dict[str, list[str]] = {
@@ -2379,6 +2603,9 @@ SYMPTOM_PHRASE_MAP: dict[str, list[str]] = {
     "PB-111": ["mojibake in XLSX columns"],
     "BUG-3362": ["wrong columns in output file", "values shifted after adding column"],
     "PB-125": ["columns shifted after schema change"],
+    "BUG-3295": ["JSONB malformed decode failure", "JSONB_NUL_BYTE_DECODE_ERR", "CDC stops on nul byte"],
+    "PB-114": ["JSONB malformed decode failure", "JSONB_NUL_BYTE_DECODE_ERR", "Postgres CDC JSONB fails"],
+    "BUG-3331": ["admin permissions missing 403 access denied", "RBAC_ACL_CACHE_STALE_403", "permissions take 5 minutes"],
 }
 
 
@@ -2470,6 +2697,197 @@ def apply_region_metadata(filename: str, records: list[dict[str, Any]]) -> list[
     return records
 
 
+def seed_mock_logs() -> dict[str, int]:
+    """Generate synthetic UTC log datasets and change_events in data/mock_logs/."""
+    logs_dir = DATA_DIR / "mock_logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+
+    log_sets: dict[str, list[dict[str, Any]]] = {
+        "parsing_logs.json": [
+            {
+                "log_id": "LOG-PAR-001",
+                "timestamp_utc": "2026-12-03T08:45:00Z",
+                "severity": "ERROR",
+                "component": "Reporting",
+                "region": "NA",
+                "trace_id": "tr-csv-8801",
+                "error_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+                "message": "CsvExportSerializer pool exhausted (8/8 threads blocked > 60000ms) for large tabular CSV export",
+            },
+            {
+                "log_id": "LOG-PAR-002",
+                "timestamp_utc": "2026-12-03T08:51:12Z",
+                "severity": "ERROR",
+                "component": "Reporting",
+                "region": "NA",
+                "trace_id": "tr-csv-8804",
+                "error_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+                "message": "HTTP 504 Gateway Timeout waiting on CsvExportSerializer future for user ops@acme.example",
+            },
+            {
+                "log_id": "LOG-PAR-003",
+                "timestamp_utc": "2026-12-03T09:27:10Z",
+                "severity": "ERROR",
+                "component": "Batch Sync",
+                "region": "EMEA",
+                "trace_id": "tr-cdc-9102",
+                "error_signature": "JSONB_NUL_BYTE_DECODE_ERR",
+                "message": "PgOutput logical replication decoder failed on unescaped \\u0000 byte in JSONB column",
+            },
+            {
+                "log_id": "LOG-PAR-004",
+                "timestamp_utc": "2026-12-02T23:17:00Z",
+                "severity": "ERROR",
+                "component": "Batch Sync",
+                "region": "EMEA",
+                "trace_id": "tr-bat-7712",
+                "error_signature": "ERR_SYNC_TIMEOUT_804",
+                "message": "ConnectionPoolExhausted at 80% commit barrier in v4.2 async batch worker (32/32 DB leases busy)",
+            },
+        ],
+        "permission_logs.json": [
+            {
+                "log_id": "LOG-PRM-001",
+                "timestamp_utc": "2026-12-03T08:12:04Z",
+                "severity": "WARN",
+                "component": "Auth",
+                "region": "EMEA",
+                "trace_id": "tr-acl-4401",
+                "error_signature": "RBAC_ACL_CACHE_STALE_403",
+                "message": "HTTP 403 Forbidden: RBAC policy delta >64KB skipped Redis Pub/Sub invalidation; stale ACL cache served",
+            },
+            {
+                "log_id": "LOG-PRM-002",
+                "timestamp_utc": "2026-12-03T08:16:30Z",
+                "severity": "WARN",
+                "component": "Auth",
+                "region": "EMEA",
+                "trace_id": "tr-acl-4409",
+                "error_signature": "RBAC_ACL_CACHE_STALE_403",
+                "message": "AccessDenied on /api/v2/admin/roles for token=secret_rbac_991 due to stale local_cache_ttl",
+            },
+        ],
+        "ui_logs.json": [
+            {
+                "log_id": "LOG-UI-001",
+                "timestamp_utc": "2026-12-03T07:42:18Z",
+                "severity": "ERROR",
+                "component": "Reporting",
+                "region": "NA",
+                "trace_id": "tr-ui-3101",
+                "error_signature": "SVG_FONTCONFIG_RENDER_ERR",
+                "message": "Fontconfig error: Cannot load default config; Chromium SVG canvas bounding-box returned 0px width",
+            },
+            {
+                "log_id": "LOG-UI-002",
+                "timestamp_utc": "2026-12-03T07:46:02Z",
+                "severity": "ERROR",
+                "component": "Reporting",
+                "region": "NA",
+                "trace_id": "tr-ui-3108",
+                "error_signature": "SVG_FONTCONFIG_RENDER_ERR",
+                "message": "PDF chart asset render returned empty rectangle on v4.2 headless renderer",
+            },
+        ],
+        "auth_logs.json": [
+            {
+                "log_id": "LOG-AUT-001",
+                "timestamp_utc": "2026-12-03T08:57:11Z",
+                "severity": "ERROR",
+                "component": "Auth",
+                "region": "EMEA",
+                "trace_id": "tr-saml-5102",
+                "error_signature": "ERR_SAML_AUDIENCE_403",
+                "message": "ERR_SAML_AUDIENCE_403: Expected http://internal-auth vs https://sso.example.com (Bearer eyJhbGciOiJFZERTQSJ9.demo_secret)",
+            },
+            {
+                "log_id": "LOG-AUT-002",
+                "timestamp_utc": "2026-12-03T09:02:45Z",
+                "severity": "ERROR",
+                "component": "Auth",
+                "region": "EMEA",
+                "trace_id": "tr-saml-5110",
+                "error_signature": "ERR_SAML_AUDIENCE_403",
+                "message": "SAML AssertionConsumerService rejected login for alice@euro-bank.example behind reverse proxy",
+            },
+        ],
+        "playbook_logs.json": [
+            {
+                "log_id": "LOG-PB-001",
+                "timestamp_utc": "2026-12-02T11:15:20Z",
+                "severity": "ERROR",
+                "component": "Reporting",
+                "region": "NA",
+                "trace_id": "tr-pb-2001",
+                "error_signature": "PB_STEP_EXIT_127",
+                "message": "Playbook command failed with non-zero exit code 127: nexusctl path missing prerequisite",
+            },
+        ],
+        "remote_agent_logs.json": [
+            {
+                "log_id": "LOG-AGT-001",
+                "timestamp_utc": "2026-12-03T09:16:05Z",
+                "severity": "ERROR",
+                "component": "Gateway",
+                "region": "APAC",
+                "trace_id": "tr-agt-6001",
+                "error_signature": "ERR_TLS_ALPN_RESET",
+                "message": "Remote agent heartbeat lost after ERR_TLS_ALPN_RESET during HTTP/3 ingress TLS handshake",
+            },
+            {
+                "log_id": "LOG-AGT-002",
+                "timestamp_utc": "2026-12-03T09:21:40Z",
+                "severity": "WARN",
+                "component": "Gateway",
+                "region": "APAC",
+                "trace_id": "tr-agt-6004",
+                "error_signature": "ERR_TLS_ALPN_RESET",
+                "message": "Gateway edge agent disconnected: ALPN protocol negotiation reset",
+            },
+        ],
+        "change_events.json": [
+            {
+                "event_id": "CHG-401",
+                "timestamp_utc": "2026-12-02T23:05:00Z",
+                "region": "EMEA",
+                "component": "Batch Sync",
+                "event_type": "upgrade",
+                "summary": "Upgraded EMEA Gateway & Batch Worker nodes to NexusCore v4.2",
+            },
+            {
+                "event_id": "CHG-402",
+                "timestamp_utc": "2026-12-03T08:50:00Z",
+                "region": "EMEA",
+                "component": "Auth",
+                "event_type": "config_change",
+                "summary": "Cut over EMEA Auth ingress behind TLS-terminating L7 reverse proxy",
+            },
+            {
+                "event_id": "CHG-403",
+                "timestamp_utc": "2026-12-03T09:10:00Z",
+                "region": "APAC",
+                "component": "Gateway",
+                "event_type": "feature_flag",
+                "summary": "Enabled HTTP/3 ingress on APAC Gateway edge listeners",
+            },
+            {
+                "event_id": "CHG-404",
+                "timestamp_utc": "2026-12-03T08:40:00Z",
+                "region": "NA",
+                "component": "Reporting",
+                "event_type": "traffic_spike",
+                "summary": "Finance month-end batch report export wave started in NA",
+            },
+        ],
+    }
+
+    counts: dict[str, int] = {}
+    for fname, rows in log_sets.items():
+        (logs_dir / fname).write_text(json.dumps(rows, indent=2), encoding="utf-8")
+        counts[f"mock_logs/{fname}"] = len(rows)
+    return counts
+
+
 def seed_all() -> dict[str, int]:
     """Write all synthetic JSON datasets to data/ and return record counts."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -2500,6 +2918,7 @@ def seed_all() -> dict[str, int]:
     if not learned_path.exists():
         learned_path.write_text(json.dumps({"associations": []}, indent=2), encoding="utf-8")
 
+    counts.update(seed_mock_logs())
     return counts
 
 

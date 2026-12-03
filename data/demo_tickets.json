@@ -382,7 +382,7 @@
     "product": "NexusCore Platform",
     "version": "",
     "component": "Reporting",
-    "region": "EMEA",
+    "region": "NA",
     "customer_id": "CUST-2099",
     "ticket_text": "Export button stalls indefinitely when generating large CSV files for CONFLICT-CORP.",
     "expected_results": {
@@ -399,6 +399,248 @@
       "expected_alerts": [],
       "notes": "CUST-2099 detects conflicting source_version (v4.1 c4 vs v4.2 malachite) and region (NA vs EMEA) and surfaces both choices to TSR."
     },
+    "sub_region": "us-east-1"
+  },
+  {
+    "id": "DEMO-15",
+    "label": "Enhancement 5: Category PARSING_ERROR + Log Signature Boost",
+    "scenario": "Timestamp & Log Correlation",
+    "edge_case": "Category PARSING_ERROR + Log Signature Feedback",
+    "ticket_id": "CASE-9175",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Batch Sync",
+    "region": "EMEA",
+    "issue_started": "2026-12-03 09:30 UTC",
+    "expected_category": "PARSING_ERROR",
+    "expected_log_signature": "JSONB_NUL_BYTE_DECODE_ERR",
+    "ticket_text": "Starting at 2026-12-03 09:30 UTC on v4.2, our Postgres CDC JSONB decoder started failing to parse malformed records in Batch Sync.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9034"
+      ],
+      "bugs": [
+        "BUG-3295"
+      ],
+      "playbooks": [
+        "PB-114"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [],
+      "notes": "Classifies PARSING_ERROR, pulls parsing_logs around 09:30 UTC, finds JSONB_NUL_BYTE_DECODE_ERR, feeds signature back to boost BUG-3295 & PB-114."
+    },
     "sub_region": "eu-west-1"
+  },
+  {
+    "id": "DEMO-16",
+    "label": "Enhancement 5: Category PERMISSION_ERROR (RBAC 403)",
+    "scenario": "Timestamp & Log Correlation",
+    "edge_case": "Category PERMISSION_ERROR + Log Correlation",
+    "ticket_id": "CASE-9180",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "v4.3",
+    "component": "Auth",
+    "region": "EMEA",
+    "issue_started": "2026-12-03 08:15 UTC",
+    "expected_category": "PERMISSION_ERROR",
+    "expected_log_signature": "RBAC_ACL_CACHE_STALE_403",
+    "ticket_text": "At 2026-12-03 08:15 UTC, newly promoted admins in EMEA get HTTP 403 access denied and missing permissions on Auth RBAC checks.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9061"
+      ],
+      "bugs": [
+        "BUG-3331"
+      ],
+      "playbooks": [],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "ACTIVE_INCIDENT"
+      ],
+      "notes": "Classifies PERMISSION_ERROR, correlates permission_logs RBAC_ACL_CACHE_STALE_403 at 08:12 UTC with BUG-3331 & CASE-9061."
+    },
+    "sub_region": "eu-west-1"
+  },
+  {
+    "id": "DEMO-17",
+    "label": "Enhancement 5: Category UI_BROKEN (Blank Charts / SVG)",
+    "scenario": "Timestamp & Log Correlation",
+    "edge_case": "Category UI_BROKEN + Log Correlation",
+    "ticket_id": "CASE-9185",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Reporting",
+    "region": "NA",
+    "issue_started": "2026-12-03 07:45 UTC",
+    "expected_category": "UI_BROKEN",
+    "expected_log_signature": "SVG_FONTCONFIG_RENDER_ERR",
+    "ticket_text": "Since 2026-12-03 07:45 UTC, the Reporting dashboard UI looks broken and PDF charts render as blank white boxes on v4.2.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3188"
+      ],
+      "playbooks": [
+        "PB-107"
+      ],
+      "resolved_cases": [
+        "CASE-8640"
+      ],
+      "expected_alerts": [],
+      "notes": "Classifies UI_BROKEN, correlates ui_logs SVG_FONTCONFIG_RENDER_ERR at 07:42 UTC."
+    },
+    "sub_region": "us-east-1"
+  },
+  {
+    "id": "DEMO-18",
+    "label": "Enhancement 5: Non-UTC Timestamp (14:30 IST -> 09:00 UTC) + Auth Logs",
+    "scenario": "Non-UTC Timezone Conversion",
+    "edge_case": "Non-UTC IST -> UTC + AUTHENTICATION_ISSUE",
+    "ticket_id": "CASE-9190",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Auth",
+    "region": "EMEA",
+    "issue_started": "2026-12-03 14:30 IST",
+    "expected_category": "AUTHENTICATION_ISSUE",
+    "expected_log_signature": "ERR_SAML_AUDIENCE_403",
+    "ticket_text": "Issue started 2026-12-03 14:30 IST behind our HTTPS reverse proxy on v4.2: enterprise SSO login fails with ERR_SAML_AUDIENCE_403.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-3240"
+      ],
+      "playbooks": [
+        "PB-115"
+      ],
+      "resolved_cases": [
+        "CASE-8972"
+      ],
+      "expected_alerts": [],
+      "notes": "Converts 14:30 IST -> 09:00:00Z UTC, queries auth_logs, redacts Bearer token/email, correlates ERR_SAML_AUDIENCE_403."
+    },
+    "sub_region": "eu-west-1"
+  },
+  {
+    "id": "DEMO-19",
+    "label": "Enhancement 5: Relative Time ('yesterday's upgrade') + PLAYBOOK_FAILURE",
+    "scenario": "Relative Timestamp & Playbook Logs",
+    "edge_case": "Relative Time + PLAYBOOK_FAILURE",
+    "ticket_id": "CASE-9195",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "v4.1",
+    "component": "Reporting",
+    "region": "NA",
+    "issue_started": "yesterday's upgrade",
+    "expected_category": "PLAYBOOK_FAILURE",
+    "expected_log_signature": "PB_STEP_EXIT_127",
+    "ticket_text": "Since yesterday's upgrade on v4.1, running the playbook command failed with script error non-zero exit code during nexusctl step.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [],
+      "notes": "Parses relative phrase 'yesterday', queries playbook_logs, surfaces PB_STEP_EXIT_127."
+    },
+    "sub_region": "us-east-1"
+  },
+  {
+    "id": "DEMO-20",
+    "label": "Enhancement 5: Remote Agent Disconnected ('2 hours ago') + Agent Logs",
+    "scenario": "Relative Time & Remote Agent Logs",
+    "edge_case": "Category REMOTE_AGENT_NOT_WORKING + 2h ago",
+    "ticket_id": "CASE-9200",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.2",
+    "component": "Gateway",
+    "region": "APAC",
+    "issue_started": "2 hours ago",
+    "expected_category": "REMOTE_AGENT_NOT_WORKING",
+    "expected_log_signature": "ERR_TLS_ALPN_RESET",
+    "ticket_text": "Remote agent heartbeat lost and clients hit ERR_TLS_ALPN_RESET starting 2 hours ago on our APAC v4.2 Gateway.",
+    "expected_results": {
+      "active_cases": [
+        "CASE-9097"
+      ],
+      "bugs": [],
+      "playbooks": [
+        "PB-126"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "ACTIVE_INCIDENT"
+      ],
+      "notes": "Parses '2 hours ago' -> 09:20 UTC, queries remote_agent_logs, finds ERR_TLS_ALPN_RESET."
+    },
+    "sub_region": "ap-south-1"
+  },
+  {
+    "id": "DEMO-21",
+    "label": "Enhancement 5: Missing Timestamp + Zero Logs Guardrail",
+    "scenario": "Missing Timestamp & No Logs Found",
+    "edge_case": "No Timestamp + Empty Log Window Guardrail",
+    "ticket_id": "CASE-9205",
+    "severity": "Sev-3",
+    "product": "NexusCore Platform",
+    "version": "v4.3",
+    "component": "Gateway",
+    "region": "LATAM",
+    "issue_started": "",
+    "expected_category": "REMOTE_AGENT_NOT_WORKING",
+    "expected_log_signature": null,
+    "ticket_text": "Remote agent TPM enclave registration failed with ERR_AGENT_TPM_777 in LATAM on v4.3.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [],
+      "playbooks": [
+        "PB-120"
+      ],
+      "resolved_cases": [],
+      "expected_alerts": [
+        "NOVEL_ISSUE"
+      ],
+      "notes": "No timestamp in ticket -> adds missing-info prompt for timestamp+timezone, queries LATAM logs (none found) and refuses to infer cause."
+    },
+    "sub_region": "sa-east-1"
+  },
+  {
+    "id": "DEMO-22",
+    "label": "Enhancement 5: Logs Contradict Stated Start Time (105m discrepancy)",
+    "scenario": "Log vs Customer Time Contradiction",
+    "edge_case": "Logs Contradict Customer Start Time",
+    "ticket_id": "CASE-9210",
+    "severity": "Sev-2",
+    "product": "NexusCore Platform",
+    "version": "v4.1",
+    "component": "Reporting",
+    "region": "NA",
+    "issue_started": "around 2026-12-03 10:30 UTC",
+    "expected_category": "PARSING_ERROR",
+    "expected_log_signature": "CsvExportSerializer_POOL_EXHAUSTED",
+    "ticket_text": "Customer reports CSV export freeze started around 2026-12-03 10:30 UTC on v4.1.",
+    "expected_results": {
+      "active_cases": [],
+      "bugs": [
+        "BUG-2401"
+      ],
+      "playbooks": [
+        "PB-104"
+      ],
+      "resolved_cases": [
+        "CASE-8842"
+      ],
+      "expected_alerts": [],
+      "notes": "Logs show CsvExportSerializer_POOL_EXHAUSTED began at 08:45 UTC (105 min before stated 10:30 UTC), flagging time discrepancy explicitly."
+    },
+    "sub_region": "us-east-1"
   }
 ]

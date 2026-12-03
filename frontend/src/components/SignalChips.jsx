@@ -98,6 +98,33 @@ export default function SignalChips({ signals, setSignals, onRerun, loading }) {
             ))}
           </select>
         </div>
+        <div className="col-span-2">
+          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Issue Category &amp; Start Time (UTC)
+          </label>
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="rounded bg-indigo-100 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+              {signals.primary_category || 'OTHER'}
+            </span>
+            {signals.timezone_assumed && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                TZ assumed UTC
+              </span>
+            )}
+          </div>
+          <input
+            type="text"
+            value={signals.issue_started_at_utc || ''}
+            onChange={(e) => setSignals({ ...signals, issue_started_at_utc: e.target.value })}
+            placeholder="YYYY-MM-DDTHH:MM:SSZ"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          />
+          {signals.timestamp_raw_phrase && (
+            <div className="mt-0.5 text-[10px] text-slate-500">
+              Issue started: {signals.issue_started_at_utc} UTC (from &lsquo;{signals.timestamp_raw_phrase}&rsquo;)
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Error Signatures */}

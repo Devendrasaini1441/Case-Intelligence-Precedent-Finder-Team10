@@ -1,6 +1,6 @@
 # Precedent & Edge-Case Coverage Matrix
 
-**Overall Edge-Case Pass Rate:** 8/8 PASS · **Average Latency:** 34.8 ms
+**Overall Edge-Case Pass Rate:** 8/8 PASS · **Average Latency:** 31.0 ms
 
 ## Precision@3 by Knowledge Source
 

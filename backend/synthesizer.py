@@ -412,7 +412,11 @@ class GroundedSynthesizer:
             if p.version_compatibility != "mismatch"
             and p.unverified_warning is None
             and (
-                (p.source_type == "playbooks" and p.metadata.get("approved"))
+                (
+                    p.source_type == "playbooks"
+                    and p.metadata.get("approved")
+                    and p.metadata.get("playbook_type") != "diagnostic"
+                )
                 or (
                     p.source_type == "resolved_cases"
                     and p.metadata.get("resolution_status") == "confirmed_fix"
